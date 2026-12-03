@@ -24,7 +24,9 @@ from .smart_living_logic import (
     quiet_restriction, validate_light_request, parse_scenes,
 )
 from .smart_living_messages import SmartMessageComposer
-from .smart_living_automation_logic import parse_automation_rules
+from .smart_living_automation_logic import (
+    parse_automation_rules, parse_fallback_interlocks,
+)
 from .smart_living_automation import SmartLightingScheduler
 from .smart_lighting_semantic import resolve_semantic_light_bindings
 from .smart_lighting_sources import eligible_ha_light_sources
@@ -55,6 +57,7 @@ class SmartLivingRuntime:
         self.away_entity_id = "binary_sensor.datawebstateabwesenheit"
         self.quiet_entity_id = "binary_sensor.wnhf_quiet_mode_active"
         self.manual_pause_entity_id: str | None = None
+        self.fallback_interlocks: dict[str, tuple[str, ...]] = {}
         self.rgbw_targets: dict[str, str] = {}
         # GUI-picked generic lights are scene-only: never silently extend
         # the old whole-house RGBW-off allowlist.
@@ -81,6 +84,7 @@ class SmartLivingRuntime:
         self.away_entity_id = config["away_entity_id"]
         self.quiet_entity_id = config["quiet_entity_id"]
         self.manual_pause_entity_id = config["manual_pause_entity_id"]
+        self.fallback_interlocks = config["fallback_interlocks"]
         self.composer.route_id = config["message_route_id"]
         # Read the resident's selected GUI lights before building the source
         # allowlist. No unselected HA light may ever be dispatched automatically.
@@ -146,6 +150,7 @@ class SmartLivingRuntime:
             ),
             "discover_dali": raw.get("discover_dali", True),
             "manual_pause_entity_id": raw.get("manual_pause_entity_id"),
+            "fallback_interlocks": raw.get("fallback_interlocks"),
             "rgbw_entity_ids": raw.get("rgbw_entity_ids", []),
             "message_route_id": raw.get("message_route_id", "notification.route.house"),
             "scenes": raw.get("scenes", []),
@@ -158,6 +163,12 @@ class SmartLivingRuntime:
             for x in config["rgbw_entity_ids"]
         ):
             raise HomeAssistantError("rgbw_entity_ids must be valid light entity IDs")
+        try:
+            config["fallback_interlocks"] = parse_fallback_interlocks(
+                config["fallback_interlocks"],
+            )
+        except ValueError as err:
+            raise HomeAssistantError("Smart Lighting fallback interlocks invalid: " + str(err)) from err
         try:
             config["scenes"] = parse_scenes(config["scenes"])
         except ValueError as err:
