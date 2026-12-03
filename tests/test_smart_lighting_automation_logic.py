@@ -168,34 +168,42 @@ class RulesTests(unittest.TestCase):
         off["enabled"] = False
         self.assertFalse(yes("2026-11-09T23:30:00", "below_horizon"))
 
-    def test_handover_interlock_for_exact_fallback_automations(self):
+    def test_handover_interlock_for_configured_automation_ids(self):
         from types import SimpleNamespace
-        target = "light.hof_vorplatz_red_queen_strasse_up_down"
-        status = lambda name, state: SimpleNamespace(
-            state=state, attributes={"friendly_name": name},
-        )
-        sunset = "Red Queen – Außenbeleuchtung Sonnenuntergang EIN"
-        night = "Red Queen – Außenbeleuchtung 23 Uhr AUS"
-        with self.subTest("active on"):
-            self.assertTrue(logic.active_outdoor_fallback(
-                [status(sunset, "on")], [target],
-            ))
-        with self.subTest("ambiguous unknown fail closed"):
-            self.assertTrue(logic.active_outdoor_fallback(
-                [status(night, "unavailable")], [target],
-            ))
-        with self.subTest("both disabled"):
-            self.assertFalse(logic.active_outdoor_fallback(
-                [status(sunset, "off"), status(night, "off")], [target],
-            ))
-        with self.subTest("other scenes unaffected"):
-            self.assertFalse(logic.active_outdoor_fallback(
-                [status(night, "on")], ["light.dali_eg_buro_rgbw"],
-            ))
-        with self.subTest("unrecognized alias"):
-            self.assertFalse(logic.active_outdoor_fallback(
-                [status("A manually renamed automation", "on")], [target],
-            ))
+        target = "light.example_outdoor"
+        sunset = "automation.example_sunset"
+        night = "automation.example_night_off"
+        interlocks = logic.parse_fallback_interlocks({
+            sunset: [target], night: [target],
+        })
+        states = {
+            sunset: SimpleNamespace(state="on"),
+            night: SimpleNamespace(state="off"),
+        }
+
+        def blocked(targets=(target,)):
+            return logic.active_fallback_interlock(states.get, targets, interlocks)
+
+        self.assertTrue(blocked())
+        states[sunset].state = "unavailable"
+        self.assertTrue(blocked())
+        states[sunset].state = "off"
+        self.assertFalse(blocked())
+        states.pop(night)
+        self.assertTrue(blocked())
+        self.assertFalse(blocked(("light.unrelated",)))
+        self.assertFalse(logic.active_fallback_interlock(states.get, [target], {}))
+
+    def test_invalid_fallback_interlocks_rejected(self):
+        self.assertEqual(logic.parse_fallback_interlocks(None), {})
+        for value in (
+            [], {"switch.invalid": ["light.ok"]},
+            {"automation.ok": []}, {"automation.ok": ["switch.invalid"]},
+            {"automation.ok": ["light.ok", "light.ok"]},
+            {"automation.ok": "light.ok"},
+        ):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                logic.parse_fallback_interlocks(value)
 
     def test_missed_off_rejects_on_and_morning_rules(self):
         cases = [
