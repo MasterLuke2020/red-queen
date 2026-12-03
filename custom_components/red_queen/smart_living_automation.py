@@ -23,7 +23,7 @@ from homeassistant.helpers.event import (
 
 from .smart_living_automation_logic import (
     automation_permission, should_reconcile_missed_off,
-    active_outdoor_fallback,
+    active_fallback_interlock,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -158,13 +158,12 @@ class SmartLightingScheduler:
                 self._queue(rule["id"])
 
     def _permission(self, rule: dict[str, Any]) -> tuple[bool, str]:
-        # Operator confirmed both HA 1.1-compatible fallback automations
-        # active. Interlock only overlapping outdoor scenes. Never toggle
-        # an existing HA automation without explicit operator action.
+        # Site-configured interlocks protect overlapping light scenes.
+        # Never toggle an existing HA automation here.
         if rule["scene_id"] in self.runtime.scenes:
             targets = self.runtime.scenes[rule["scene_id"]]["lights"]
-            if active_outdoor_fallback(
-                self.hass.states.async_all("automation"), targets,
+            if active_fallback_interlock(
+                self.hass.states.get, targets, self.runtime.fallback_interlocks,
             ):
                 return False, "ha_outdoor_fallback_still_active"
         # A manually operated HA input_boolean pauses automatic ON only.
@@ -268,16 +267,16 @@ class SmartLightingScheduler:
                     record["reason"] = "scene_source_unavailable"
                     return record
                 if rule["action"] == "off":
-                    service, params = "turn_off", {}
+                    service = "turn_off"
                 else:
                     service = (
                         "turn_on" if item["state"] == "on" else "turn_off"
                     )
-                    params = self.runtime.validate_scene_light_request(
-                        entity_id, service,
-                        item["attributes"] if service == "turn_on" else {},
-                        state,
-                    )
+                params = self.runtime.validate_scene_light_request(
+                    entity_id, service,
+                    item["attributes"] if service == "turn_on" else {},
+                    state,
+                )
                 plan.append((entity_id, service, params))
             for entity_id, service, params in plan:
                 if not self._started:
