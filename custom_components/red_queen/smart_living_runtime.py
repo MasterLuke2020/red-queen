@@ -217,6 +217,9 @@ class SmartLivingRuntime:
                     integration_entry_id=self.hass.data.get(DOMAIN, {}).get(
                         "config_entry_id"
                     ),
+                    # Stored scene selection is independent of provider startup.
+                    # Dispatch still requires a current, available direct light.
+                    require_available=False,
                 )
                 scene_external.update(candidates)
         missing = sorted(set(explicit) - set(discovered))
@@ -285,6 +288,20 @@ class SmartLivingRuntime:
         if (entity_id not in self.rgbw_targets and
                 entity_id not in self.scene_external_targets):
             raise HomeAssistantError("Scene light source not allowlisted")
+        if entity_id in self.scene_external_targets:
+            registry = er.async_get(self.hass)
+            entry = registry.async_get(entity_id)
+            eligible = eligible_ha_light_sources(
+                [entry], lambda _: state,
+                integration_domain=DOMAIN,
+                integration_entry_id=self.hass.data.get(DOMAIN, {}).get(
+                    "config_entry_id"
+                ),
+            )
+            if entity_id not in eligible:
+                raise HomeAssistantError(
+                    "Scene light source unavailable or no longer eligible: " + entity_id
+                )
         if service == "turn_off":
             return {}
         try:
