@@ -148,41 +148,44 @@ def automation_permission(
 
 
 
-# HA 1.1-compatible handover automations that the operator reported ACTIVE.
-# Recognition is intentionally limited to exact alias names and known scene
-# targets; other automations cannot be reliably detected from their names.
-FALLBACK_OUTDOOR_TARGETS = frozenset({
-    "light.wnhf_garage_aussen_up_down",
-    "light.hof_vorplatz_red_queen_strasse_up_down",
-    "light.wnhf_hof_up_down",
-})
-FALLBACK_AUTOMATION_ALIASES = frozenset({
-    "Red Queen – Außenbeleuchtung Sonnenuntergang EIN",
-    "Red Queen – Außenbeleuchtung bei Sonnenuntergang EIN",
-    "Red Queen – Außenbeleuchtung 23 Uhr AUS",
-})
-
-
-def active_outdoor_fallback(
-    automation_states: Any, targets: Any,
-) -> bool:
-    """Guard native scene dispatch while a known HA fallback is still enabled.
-
-    Run this on every native dispatch, not just at integration start. An
-    unavailable/unknown matched automation also blocks native operation.
-    Unrelated scene targets are unaffected. Renamed or differently written
-    user automations are deliberately *not* assumed safe; the operator must
-    verify and deactivate them during the handover checklist.
-    """
-    if not set(targets).intersection(FALLBACK_OUTDOOR_TARGETS):
-        return False
-    for item in automation_states:
-        attrs = getattr(item, "attributes", None)
-        friendly = attrs.get("friendly_name") if isinstance(attrs, dict) else None
-        if friendly in FALLBACK_AUTOMATION_ALIASES and (
-            getattr(item, "state", None) != "off"
+def parse_fallback_interlocks(raw: Any) -> dict[str, tuple[str, ...]]:
+    """Map existing HA automation entity IDs to their explicitly guarded lights."""
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        raise ValueError("fallback_interlocks must be a mapping")
+    result = {}
+    for automation_id, lights in raw.items():
+        if not isinstance(automation_id, str) or not re.fullmatch(
+            r"automation\.[a-z0-9_]+", automation_id
         ):
-            return True
+            raise ValueError("fallback interlock requires an automation entity ID")
+        if (
+            not isinstance(lights, list) or not lights
+            or any(not isinstance(light, str) or not re.fullmatch(
+                r"light\.[a-z0-9_]+", light
+            ) for light in lights)
+            or len(lights) != len(set(lights))
+        ):
+            raise ValueError("fallback interlock requires unique light entity IDs")
+        result[automation_id] = tuple(lights)
+    return result
+
+
+def active_fallback_interlock(
+    state_get: Any, targets: Any, interlocks: dict[str, tuple[str, ...]],
+) -> bool:
+    """Block overlapping scenes until every configured fallback is off.
+
+    Missing, unknown and unavailable automation states fail closed.
+    Friendly-name changes cannot bypass an interlock. Unrelated scenes
+    remain unaffected; no fallback automation is ever toggled here.
+    """
+    scene_targets = set(targets)
+    for automation_id, lights in interlocks.items():
+        if scene_targets.intersection(lights):
+            if getattr(state_get(automation_id), "state", None) != "off":
+                return True
     return False
 
 
