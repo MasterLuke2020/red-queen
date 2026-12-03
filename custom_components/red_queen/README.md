@@ -25,12 +25,29 @@ the verified offline domain migration and an independent rollback.
 ## Outdoor lighting handover
 
 Existing Home Assistant fallback automations stay enabled until a supervised
-handover. The new Red Queen rules are opt-in and default to disabled. Known
-active fallback automations block overlapping Red Queen scene execution, but
-name-based detection does not cover arbitrary renamed automations.
+handover. New Red Queen rules are opt-in and default to disabled.
 
-The two existing interior RGBW scenes remain separate from the proposed
-outdoor scene. No external light automation is enabled by installing 1.2.
+For sites with existing overlapping automations, configure their actual entity
+IDs and guarded lights in the local `wnhf/smart_living.yaml` before enabling
+native Red Queen rules, for example:
+
+```yaml
+fallback_interlocks:
+  automation.example_outdoor_on:
+    - light.example_outdoor
+  automation.example_outdoor_off:
+    - light.example_outdoor
+```
+
+A configured fallback that is on, missing, unknown or unavailable blocks
+overlapping native scene dispatch. Only an explicit off state releases that
+interlock. Display-name changes do not affect it; entity ID changes require
+updating the configuration. Fresh installations without fallback automations
+can omit this optional mapping. Red Queen never toggles the fallback itself.
+
+Previously selected direct lights keep their registry binding while providers
+start; actual dispatch still requires an available and eligible light.
+Installing 1.2 does not automatically enable new external light rules.
 
 ## Acceptance status
 
