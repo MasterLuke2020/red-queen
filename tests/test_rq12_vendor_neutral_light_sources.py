@@ -71,6 +71,28 @@ class VendorNeutralSourceTests(unittest.TestCase):
         )
         self.assertEqual(set(catalog), {"light.shelly_relay"})
 
+    def test_persisted_selection_survives_provider_startup(self):
+        self.states.pop("light.shelly_strip_rgbw")
+        self.states["light.zigbee_strip"].state = "unavailable"
+        self.entries[0].disabled_by = "user"
+        self.entries[3].config_entry_id = "rq_entry"
+
+        def catalog(require_available=True):
+            return source.eligible_ha_light_sources(
+                self.entries, self.states.get,
+                integration_domain="red_queen", integration_entry_id="rq_entry",
+                require_available=require_available,
+            )
+
+        self.assertEqual(set(catalog(False)), {
+            "light.shelly_strip_rgbw", "light.zigbee_strip", "light.shelly_relay",
+        })
+        self.assertEqual(set(catalog()), {"light.shelly_relay"})
+        self.states["light.shelly_strip_rgbw"] = state(["rgbw"])
+        self.assertIn("light.shelly_strip_rgbw", catalog())
+        self.states["light.shelly_strip_rgbw"].attributes.clear()
+        self.assertNotIn("light.shelly_strip_rgbw", catalog())
+
     def test_editor_controls_based_on_capabilities(self):
         cases = [
             ("onoff", (False, False, False)),
