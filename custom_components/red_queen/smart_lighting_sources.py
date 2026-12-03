@@ -45,11 +45,13 @@ def eligible_ha_light_sources(
     *,
     integration_domain: str,
     integration_entry_id: str | None = None,
+    require_available: bool = True,
 ) -> dict[str, str]:
-    """Build GUI candidates, not an automatic dispatch/whole-house-off list.
+    """Build eligible direct light bindings.
 
-    Any directly registered, enabled, available light from any manufacturer
-    may be selected. Explicit scene selection is necessary for authorization.
+    GUI candidates and dispatch checks require a live, supported light.
+    Persisted explicit scene selections may retain their registry binding
+    while a provider starts. This never authorizes an unavailable dispatch.
     """
     result: dict[str, str] = {}
     forbidden = PROXY_PLATFORMS | {integration_domain}
@@ -67,12 +69,13 @@ def eligible_ha_light_sources(
         ):
             continue
         state = state_get(entity_id)
-        if state is None or getattr(state, "state", None) not in {"on", "off"}:
-            continue
         attrs = getattr(state, "attributes", None)
-        if not supported_modes(attrs):
+        if require_available and (
+            state is None or getattr(state, "state", None) not in {"on", "off"}
+            or not supported_modes(attrs)
+        ):
             continue
-        name = attrs.get("friendly_name")
+        name = attrs.get("friendly_name") if isinstance(attrs, dict) else None
         result[entity_id] = (
             name.strip() if isinstance(name, str) and name.strip()
             else entity_id
