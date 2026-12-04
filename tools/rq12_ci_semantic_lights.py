@@ -189,30 +189,46 @@ async def check_vendor_light():
     }
     with patch.object(
         runtime_module.er, "async_get",
-        return_value=SimpleNamespace(entities=entries),
+        return_value=SimpleNamespace(entities=entries, async_get=entries.get),
     ):
         assert shelly in runtime.editor_candidates
         assert shelly not in runtime.scene_targets
+        # The source provider has not started yet, but the explicit selection
+        # survives. Registry identity alone does not permit a light command.
+        saved_state = states.pop(shelly)
         runtime._discover_targets([], False, {shelly})
-    assert shelly in runtime.scene_targets
-    assert shelly not in runtime.rgbw_targets
-    assert "light.rq_proxy" not in runtime.scene_targets
-    await runtime.async_light_dispatch(
-        shelly, "turn_on",
-        {"brightness": 170, "rgbw_color": [11, 23, 37, 180]},
-    )
-    assert calls == [
-        ("light", "turn_on", {"entity_id": shelly, "brightness": 170,
-         "rgbw_color": (11, 23, 37, 180)}, True),
-    ], calls
-    assert (await runtime.async_all_rgbw_off())["target_count"] == 0
-    try:
-        await runtime.async_light_dispatch("light.unselected", "turn_on", {})
-    except HomeAssistantError:
-        pass
-    else:
-        raise AssertionError("Unapproved light dispatch accepted")
-    assert len(calls) == 1
+        assert shelly in runtime.scene_targets
+        assert shelly not in runtime.editor_candidates
+        assert shelly not in runtime.rgbw_targets
+        assert "light.rq_proxy" not in runtime.scene_targets
+
+        async def rejected(entity_id, service="turn_on"):
+            try:
+                await runtime.async_light_dispatch(entity_id, service, {})
+            except HomeAssistantError:
+                return
+            raise AssertionError("Ineligible light dispatch accepted: " + entity_id)
+
+        await rejected(shelly)
+        assert not calls
+        states[shelly] = saved_state
+        await runtime.async_light_dispatch(
+            shelly, "turn_on",
+            {"brightness": 170, "rgbw_color": [11, 23, 37, 180]},
+        )
+        assert calls == [
+            ("light", "turn_on", {"entity_id": shelly, "brightness": 170,
+             "rgbw_color": (11, 23, 37, 180)}, True),
+        ], calls
+        assert (await runtime.async_all_rgbw_off())["target_count"] == 0
+        await rejected("light.unselected")
+        entries[shelly].disabled_by = "user"
+        await rejected(shelly, "turn_off")
+        entries[shelly].disabled_by = None
+        entries[shelly].platform = "group"
+        await rejected(shelly)
+        assert len(calls) == 1
+    print("PASS: delayed light provider and registry eligibility rechecked at dispatch")
     print("PASS: Shelly RGBW white channel through standard HA light service")
     print("PASS: opt-in scene only; no unintended global all-off")
 
