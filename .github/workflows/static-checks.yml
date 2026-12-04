@@ -17,12 +17,14 @@ jobs:
           python-version: "3.13"
       - name: Install verifier dependencies
         run: python -m pip install --disable-pip-version-check PyYAML==6.0.2
-      - name: Verify frozen stable 1.0 source
-        if: github.ref == 'refs/heads/main'
-        run: python tools/verify_repository.py
-      - name: Verify development source after 1.2 domain migration
-        if: github.ref != 'refs/heads/main'
-        run: python tools/verify_development.py
+      - name: Verify integration source for the checked-out domain
+        run: |
+          if [ -f custom_components/red_queen/manifest.json ]; then
+            test ! -e custom_components/wnhf
+            python tools/verify_development.py
+          else
+            python tools/verify_repository.py
+          fi
       - name: Unit test 1.1.0 inventory
         run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Validate isolated staging script syntax
