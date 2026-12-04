@@ -1,12 +1,13 @@
-# Red Queen 1.2.0-rc1 (development candidate)
+# Red Queen 1.2.0
 
 Red Queen is a semantic Home Assistant framework. **Red Queen** is the product
-name and `red_queen` is the technical integration domain in this candidate.
+name and `red_queen` is the technical integration domain in 1.2.
 The previous installation used the technical domain `wnhf`.
 
-**This is a development release candidate, not a production installation or a
-stable release.** Do not install it over a running `wnhf` integration without
-the verified offline domain migration and an independent rollback.
+**Breaking domain change:** New installations use `red_queen`. Existing
+`wnhf` installations must not use a normal in-place HACS update; back up
+and migrate the affected configuration and registries offline first.
+Stable version metadata does not imply publication or site acceptance.
 
 ## Compatibility contracts
 
