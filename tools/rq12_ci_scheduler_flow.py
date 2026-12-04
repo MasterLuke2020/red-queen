@@ -33,6 +33,7 @@ class Harness:
         self.mode = "home"
         self.quiet_entity_id = "binary_sensor.synthetic_quiet"
         self.manual_pause_entity_id = None
+        self.fallback_interlocks = {}
         self.states = {
             LIGHT: SimpleNamespace(
                 state="off", attributes={"supported_color_modes": ["rgbw"]}
@@ -42,11 +43,9 @@ class Harness:
             ),
             self.quiet_entity_id: SimpleNamespace(state="off", attributes={}),
         }
-        self.automation_states = []
         self.hass = SimpleNamespace(
             states=SimpleNamespace(
                 get=lambda entity_id:self.states.get(entity_id),
-                async_all=lambda domain:self.automation_states if domain == "automation" else [],
             ),
             async_create_task=self.create_task,
         )
@@ -267,39 +266,28 @@ async def main():
         assert disabled["reason"]=="rule_disabled"
         assert len(h.dispatches)==5
 
-        # Fallback interlock: while an older HA sunset or 23:00 automation
-        # is on, the native scheduler must not dispatch overlapping targets.
-        # For synthetic runtime, the scene target is replaced with one of
-        # the exact real-world exterior target IDs.
-        old_scene = h.scenes["exterior"]
-        original_targets = h.rgbw_targets
-        real_target = "light.hof_vorplatz_red_queen_strasse_up_down"
-        h.rgbw_targets = {**original_targets, real_target: "CI street"}
-        h.states[real_target] = SimpleNamespace(
-            state="off", attributes={"supported_color_modes": ["onoff"]},
-        )
-        old_scene["lights"][real_target] = {
-            "state": "on", "attributes": {},
-        }
-        h.automation_states = [SimpleNamespace(
-            state="on",
-            attributes={"friendly_name":
-                        "Red Queen – Außenbeleuchtung 23 Uhr AUS"},
-        )]
+        # Existing site-configured fallbacks protect only overlapping scenes.
+        # Missing or unavailable fallback states must fail closed.
+        fallback = "automation.synthetic_outdoor_off"
+        h.fallback_interlocks = {fallback: (LIGHT,)}
+        h.states[fallback] = SimpleNamespace(state="on", attributes={})
         before = len(h.dispatches)
-        blocked = await scheduler.async_fire("clock_off")
+        for rule_id in ("clock_off", "sun_on"):
+            blocked = await scheduler.async_fire(rule_id)
+            assert blocked["reason"] == "ha_outdoor_fallback_still_active", blocked
+        h.states[fallback].state = "unavailable"
+        blocked = await scheduler.async_fire("sun_on")
         assert blocked["reason"] == "ha_outdoor_fallback_still_active", blocked
+        del h.states[fallback]
         blocked = await scheduler.async_fire("sun_on")
         assert blocked["reason"] == "ha_outdoor_fallback_still_active", blocked
         assert len(h.dispatches) == before
-        # Handover performed manually in HA: both automations OFF.
-        h.automation_states[0].state = "off"
+        # Explicit OFF releases the handover interlock.
+        h.states[fallback] = SimpleNamespace(state="off", attributes={})
         released = await scheduler.async_fire("sun_on")
         assert released["status"] == "dispatched", released
-        assert len(h.dispatches) == before + 2
-        old_scene["lights"].pop(real_target)
-        h.rgbw_targets = original_targets
-        h.automation_states.clear()
+        assert len(h.dispatches) == before + 1
+        h.fallback_interlocks.clear()
 
         # Unsubscribe on unload: stale event callbacks cannot switch lights.
         scheduler.async_stop()
@@ -375,6 +363,7 @@ async def main():
         print("PASS: unload/reload removes and rebinds listeners with no ON replay")
         print("PASS: opt-in missed 23:00 OFF on restart, fail-closed in daylight")
         print("PASS: manual pause stops ON but never targeted OFF")
+        print("PASS: configured fallback blocks ON/OFF until explicitly off")
         print("PASS: no real lights, PLC, Sonos, integrations or network required")
 
 
