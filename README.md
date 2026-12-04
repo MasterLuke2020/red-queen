@@ -1,21 +1,20 @@
 # Red Queen
 
-> **Current development candidate:** `1.2.0-rc1` (not released; GitHub draft PR #6).
+> **Prepared version:** `1.2.0` (stable metadata; publication and site acceptance pending).
 > **Technical domain in 1.2:** `red_queen`.
-> **Existing 1.1 installations:** `wnhf`; migration requires an offline
-> HA registry/service-reference transform and tested rollback.
-> **Current candidate status:** synthetic tests and an earlier pinned
-> site-derived offline migration rehearsal; **no production approval**.
+> **Breaking change:** Existing `wnhf` installations require a backed-up,
+> offline domain and service-reference migration; do not use a normal HACS
+> in-place update across this boundary.
 >
-> Release notes: [1.2 RC](docs/RELEASE_NOTES_1.2.0-rc1.md) ·
-> [cutover/rollback gates](docs/RED_QUEEN_1_2_CUTOVER_CHECKLIST.md).
+> [Previous RC notes](docs/RELEASE_NOTES_1.2.0-rc1.md) ·
+> [cutover/rollback guidance](docs/RED_QUEEN_1_2_CUTOVER_CHECKLIST.md).
 
 **Red Queen** is a semantic home framework for Home Assistant. It models the house as
 semantic objects and state, resolves native/canonical controls, and exposes a stable
 Home Assistant surface for commissioning, operation and diagnostics.
 
-> **Stable release:** `1.0.0`
-> **Technical Home Assistant domain:** `wnhf`
+> **Previously published stable release:** `1.0.0`
+> **Historical Home Assistant domain:** `wnhf`
 > **Development lineage:** WNHF `1.40.0` / `WP-4.7.20.0`
 
 ## Stable 1.0 scope
@@ -56,11 +55,11 @@ notifications.route
 plants.record_watering
 ```
 
-Canonical execution entry point: `wnhf.execution_execute`
+Canonical execution entry point in 1.2: `red_queen.execution_execute`
 Canonical execution API: `1.0`
 Canonical real-execution contract: `2.3-rc11`
 
-## Qualification status
+## Historical 1.0 qualification status
 
 Stable functional, HACS and final exact-package qualification are **LIVE VERIFIED**.
 
@@ -87,9 +86,11 @@ See `docs/STABLE_1_0_VALIDATION.md` and
 
 ## Installation
 
-Preferred installation is through HACS using the Red Queen repository. Manual
-installation remains supported by copying `custom_components/wnhf` to
-`/config/custom_components/wnhf` and restarting Home Assistant.
+After 1.2 is published, fresh installations should use HACS with the Red Queen
+repository, or copy `custom_components/red_queen` to
+`/config/custom_components/red_queen` and restart Home Assistant. For older
+`wnhf` installations, perform the offline migration before starting 1.2.
+Do not install both integration domains together.
 
 Installation-owned semantic data remains below `/config/wnhf`. Existing manual
 registries are not silently adopted or rewritten.
