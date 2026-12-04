@@ -50,7 +50,7 @@ class DiagnosticClassification:
 
 
 class ReleaseScopeManager:
-    """Central immutable Red Queen release-candidate profile and warning classifier."""
+    """Central immutable Red Queen release profile and warning classifier."""
 
     VERSION = "3.0-rc11"
     CHANNEL = RELEASE_CHANNEL
@@ -261,7 +261,7 @@ class ReleaseScopeManager:
                 in_release_scope=False,
                 reason=(
                     f"Diagnostic item belongs to planned domain {domain_id!r}; "
-                    "it does not affect current release-candidate readiness."
+                    "it does not affect current release readiness."
                 ),
             )
 
@@ -271,6 +271,6 @@ class ReleaseScopeManager:
             in_release_scope=True,
             reason=(
                 "Diagnostic item affects an active domain in the current "
-                "release-candidate scope."
+                "release scope."
             ),
         )
