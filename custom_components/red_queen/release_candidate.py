@@ -31,7 +31,7 @@ from .release_scope import ReleaseScopeManager
 
 
 class ReleaseProfile:
-    """Immutable product metadata for the Red Queen 1.0 release line."""
+    """Immutable product metadata for the Red Queen 1.2 release line."""
 
     VERSION = "3.1-rc12"
     CHANNEL = RELEASE_CHANNEL
@@ -53,6 +53,8 @@ class ReleaseProfile:
         "qualification",
         "upgrade_check",
         "configuration_snapshot",
+        "house_mode_set",
+        "smart_scene_activate",
     )
 
     DIAGNOSTIC_PUBLIC_SERVICES = (
@@ -91,6 +93,10 @@ class ReleaseProfile:
         "execution_qualification",
         "execution_runtime_health",
         "plants_snapshot",
+        "house_mode_snapshot",
+        "rgbw_dispatch_audit",
+        "smart_scenes_snapshot",
+        "smart_automations_snapshot",
     )
 
     LEGACY_OR_DEVELOPMENT_SERVICES = (
@@ -143,7 +149,7 @@ class ReleaseProfile:
             "classified_total": len(flattened),
             "unique_total": len(set(flattened)),
             "duplicates": duplicates,
-            "complete": len(flattened) == len(set(flattened)) == 68,
+            "complete": len(flattened) == len(set(flattened)) == 74,
         }
 
     @classmethod
