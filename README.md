@@ -1,23 +1,31 @@
 # Red Queen
 
-> **Prepared version:** `1.2.0` (stable metadata; publication and site acceptance pending).
+> **Stable 1.2.0** — production acceptance completed; see [release notes](docs/RELEASE_NOTES_1.2.0.md).
 > **Technical domain in 1.2:** `red_queen`.
-> **Breaking change:** Existing `wnhf` installations require a backed-up,
-> offline domain and service-reference migration; do not use a normal HACS
+> **BREAKING CHANGE:** Existing `wnhf` installations require a backed-up,
+> supervised offline domain and service-reference migration. Disable any
+> automatic update of this repository; do not use a normal HACS/Marketplace
 > in-place update across this boundary.
 >
-> [Previous RC notes](docs/RELEASE_NOTES_1.2.0-rc1.md) ·
+> [1.2.0 release notes](docs/RELEASE_NOTES_1.2.0.md) ·
 > [cutover/rollback guidance](docs/RED_QUEEN_1_2_CUTOVER_CHECKLIST.md).
 
 **Red Queen** is a semantic home framework for Home Assistant. It models the house as
 semantic objects and state, resolves native/canonical controls, and exposes a stable
 Home Assistant surface for commissioning, operation and diagnostics.
 
-> **Previously published stable release:** `1.0.0`
+> **Previous stable release:** `1.0.0`
 > **Historical Home Assistant domain:** `wnhf`
 > **Development lineage:** WNHF `1.40.0` / `WP-4.7.20.0`
 
-## Stable 1.0 scope
+## Smart Living and Smart Lighting in 1.2
+
+Version 1.2 adds native house modes, messages, scene and automation editing,
+explicit vendor-neutral light sources, guarded semantic switching, manual
+pause and configurable fallback interlocks. See the [release notes](docs/RELEASE_NOTES_1.2.0.md)
+for compatibility and installation guidance.
+
+## Historical stable 1.0 scope
 
 Red Queen 1.0 promotes the fully qualified RC14 feature set to the first stable line.
 
@@ -82,12 +90,12 @@ byte-identical preservation of `/config/wnhf`. The final immutable ZIP was then
 installed exactly and passed startup, persistence and UI/dashboard requalification.
 
 See `docs/STABLE_1_0_VALIDATION.md` and
-`custom_components/wnhf/docs/RELEASE_NOTES_1.0.0.md`.
+[the 1.0.0 package release notes](https://github.com/MasterLuke2020/red-queen/blob/v1.0.0/custom_components/wnhf/docs/RELEASE_NOTES_1.0.0.md).
 
 ## Installation
 
-After 1.2 is published, fresh installations should use HACS with the Red Queen
-repository, or copy `custom_components/red_queen` to
+For fresh installations, use the Home Assistant Marketplace (HACS on older
+supported versions) with the Red Queen repository and select the 1.2.0 release, or copy `custom_components/red_queen` to
 `/config/custom_components/red_queen` and restart Home Assistant. For older
 `wnhf` installations, perform the offline migration before starting 1.2.
 Do not install both integration domains together.
