@@ -1,9 +1,9 @@
 {
   "product_name": "Red Queen",
-  "version": "1.2.0-rc1",
-  "channel": "candidate",
-  "phase": "rc",
-  "candidate": "1.2.0-rc1",
+  "version": "1.2.0",
+  "channel": "stable",
+  "phase": "stable",
+  "candidate": null,
   "technical_domain": "red_queen",
   "development_name": "WNHF",
   "development_baseline_version": "1.40.0",
@@ -11,8 +11,8 @@
   "canonical_execution_service": "red_queen.execution_execute",
   "canonical_execution_api_version": "1.0",
   "canonical_execution_contract": "2.3-rc11",
-  "candidate_status": "development",
+  "candidate_status": "stable",
   "semantic_action_count": 23,
   "canonical_real_action_count": 16,
-  "home_assistant_service_count": 73
+  "home_assistant_service_count": 74
 }
