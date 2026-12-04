@@ -1,0 +1,101 @@
+name: Publish Red Queen 1.2.0 (one-time release)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-1.2.0.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: red-queen-release-1-2-0
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'MasterLuke2020/red-queen' && github.event.before == '66d51ba90ca608bf94eb3f6740200379c040e450'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      ACCEPTED_SOURCE: 9556bf2229a7d09819dc6499f0c790f25b0513d1
+      RELEASE_TAG: v1.2.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Confirm accepted source and unchanged integration bytes
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$ACCEPTED_SOURCE" HEAD
+          git diff --exit-code "$ACCEPTED_SOURCE" HEAD -- custom_components hacs.json
+          test "$(git ls-tree -r --name-only HEAD -- custom_components/red_queen | wc -l)" -eq 195
+          test ! -e custom_components/wnhf
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          package = Path("custom_components/red_queen")
+          manifest = json.loads((package / "manifest.json").read_text())
+          release = json.loads((package / "RELEASE.json").read_text())
+          assert manifest["domain"] == "red_queen"
+          assert manifest["version"] == release["version"] == "1.2.0"
+          assert release["channel"] == release["phase"] == "stable"
+          assert release["candidate"] is None
+          assert release["home_assistant_service_count"] == 74
+          PY
+      - name: Verify all accepted-source CI results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs" \
+            -f head_sha="$ACCEPTED_SOURCE" -f event=push -f per_page=100 > /tmp/accepted-runs.json
+          python3 - <<'PY'
+          import json
+          required = {
+              "Static repository checks",
+              "Validate with hassfest",
+              "Red Queen 1.1/1.2 isolated HA boot (synthetic)",
+              "Red Queen 1.2 synthetic domain-upgrade regression",
+          }
+          runs = json.load(open("/tmp/accepted-runs.json"))["workflow_runs"]
+          success = {r["name"] for r in runs if r["status"] == "completed" and r["conclusion"] == "success"}
+          assert required <= success, required - success
+          PY
+      - name: Build exact-source manual installation archive
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          git archive --format=zip --output=dist/red_queen_1.2.0.zip "$ACCEPTED_SOURCE" custom_components/red_queen
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("dist/red_queen_1.2.0.zip") as archive:
+              assert archive.testzip() is None
+              assert len([item for item in archive.infolist() if not item.is_dir()]) == 195
+          PY
+          (cd dist && sha256sum red_queen_1.2.0.zip > red_queen_1.2.0.zip.sha256)
+      - name: Publish authorized stable GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
+            echo "Release tag already exists; refusing to replace it."
+            exit 1
+          fi
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to replace it."
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Red Queen 1.2.0 – Smart Living and Smart Lighting" \
+            --notes-file docs/RELEASE_NOTES_1.2.0.md \
+            --latest \
+            dist/red_queen_1.2.0.zip dist/red_queen_1.2.0.zip.sha256
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,isPrerelease,assets
