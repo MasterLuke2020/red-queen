@@ -51,7 +51,7 @@ boot_stop() {
   local config="$1" domain="$2" found=0 logs
   local marker="Red Queen 1.1.0 started via config entry"
   if [[ "$domain" == "red_queen" ]]; then
-    marker="Red Queen 1.2.0-rc1 started via config entry"
+    marker="Red Queen 1.2.0 started via config entry"
   fi
   echo "Booting synthetic HA with domain $domain"
   sudo chown -R 0:0 "$config"
