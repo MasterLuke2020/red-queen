@@ -25,7 +25,7 @@ class RuleCondition:
 
 @dataclass(frozen=True, slots=True)
 class Rule:
-    """One versioned declarative WNHF rule."""
+    """One versioned declarative Red Queen rule."""
 
     rule_id: str
     name: str

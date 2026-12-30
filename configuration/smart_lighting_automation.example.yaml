@@ -3,7 +3,7 @@
 # Ziel-Entitäts-ID unten ist ein Platzhalter; vor dem Aktivieren gegen eine
 # echte, freigegebene Home-Assistant-Lichtentität austauschen.
 #
-# Diese Blöcke in /config/wnhf/smart_living.yaml mit vorhandenen 'scenes'
+# Diese Blöcke in /config/red_queen/smart_living.yaml mit vorhandenen 'scenes'
 # zusammenführen. Keine zweite 'scenes:'-Wurzel anlegen!
 # Die Licht-Entity muss von Smart Living unter rgbw_targets erkannt werden.
 # Für Nicht-DALI-Leuchten bei Bedarf unter rgbw_entity_ids explizit freigeben.

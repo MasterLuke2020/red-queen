@@ -225,7 +225,10 @@ def stage(source: Path, target: Path, package: Path) -> dict[str, Any]:
         raise StageError("Source is not a complete Home Assistant config directory")
     if not pkg.is_dir() or not (pkg / "manifest.json").is_file():
         raise StageError("New Red Queen integration package not found")
-    if _json_doc(pkg / "manifest.json").get("domain") != "red_queen":
+    metadata = _json_doc(pkg / "manifest.json")
+    if metadata.get("version") not in (None, "1.2.0", "1.2.0-rc1"):
+        raise StageError("Historical 1.2 domain migration cannot stage newer namespace packages")
+    if metadata.get("domain") != "red_queen":
         raise StageError("Wrong integration package domain")
     if dest == src or dest.is_relative_to(src) or src.is_relative_to(dest):
         raise StageError("Source and target must not be nested or equal")

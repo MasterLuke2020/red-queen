@@ -1,9 +1,9 @@
 contract:
-  id: wnhf.access_execution
+  id: red_queen.access_execution
   version: '1.0'
   status: stable
   compatibility: additive_only
-  service: wnhf.access_object_execute
+  service: red_queen.access_object_execute
 required_top_level_fields:
 - api_contract
 - result_code

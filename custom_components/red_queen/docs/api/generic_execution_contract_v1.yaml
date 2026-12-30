@@ -1,5 +1,5 @@
 contract:
-  id: wnhf.generic_execution
+  id: red_queen.generic_execution
   version: '1.1'
   implementation: 2.2-rc11
 dry_run_enabled: true

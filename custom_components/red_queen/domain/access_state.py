@@ -1,4 +1,4 @@
-"""Normalized runtime state for the WNHF Access domain."""
+"""Normalized runtime state for the Red Queen Access domain."""
 
 from __future__ import annotations
 

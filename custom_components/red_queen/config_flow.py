@@ -24,7 +24,7 @@ from .configuration import (
     CONFIGURATOR_MODE_MANAGED,
     CONFIGURATOR_MODE_MANUAL,
     RegistryConfigurationManager,
-    WNHFConfigurationError,
+    RedQueenConfigurationError,
 )
 from .configuration_diagnostics import (
     ConfigurationDiagnosticsReport,
@@ -562,7 +562,7 @@ def _review_placeholders(pending: dict[str, Any]) -> dict[str, str]:
     }
 
 
-class WNHFConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+class RedQueenConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Create the singleton entry and commission an empty installation."""
 
     VERSION = 1
@@ -575,7 +575,7 @@ class WNHFConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     def async_get_options_flow(
         config_entry: config_entries.ConfigEntry,
     ) -> config_entries.OptionsFlow:
-        return WNHFOptionsFlow()
+        return RedQueenOptionsFlow()
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -637,7 +637,7 @@ class WNHFConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             rooms=self._pending_base["rooms"],
                         )
                     )
-                except WNHFConfigurationError:
+                except RedQueenConfigurationError:
                     errors["base"] = "cannot_write_registry"
                 else:
                     return self.async_create_entry(
@@ -668,7 +668,7 @@ class WNHFConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         )
 
 
-class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithReload):
+class RedQueenOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithReload):
     """Inspect, extend and safely maintain configurator-managed registries."""
 
     def __init__(self) -> None:
@@ -828,7 +828,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
                             expected_source_sha256=expected_sha256,
                         )
                     )
-                except WNHFConfigurationError as err:
+                except RedQueenConfigurationError as err:
                     message = str(err)
                     if "source changed" in message:
                         errors["base"] = "migration_source_changed"
@@ -962,7 +962,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
                                 expected_source_sha256=preview.source_sha256,
                             )
                         )
-                    except WNHFConfigurationError as err:
+                    except RedQueenConfigurationError as err:
                         if "source changed" in str(err):
                             errors["base"] = "repair_source_changed"
                         else:
@@ -1017,7 +1017,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
                                 expected_source_sha256=preview.source_sha256,
                             )
                         )
-                    except WNHFConfigurationError as err:
+                    except RedQueenConfigurationError as err:
                         if "source changed" in str(err):
                             errors["base"] = "repair_source_changed"
                         else:
@@ -1095,7 +1095,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
                             rooms=self._pending_base["rooms"],
                         )
                     )
-                except WNHFConfigurationError:
+                except RedQueenConfigurationError:
                     errors["base"] = "cannot_write_registry"
                 else:
                     return self._finish(result.action)
@@ -1151,7 +1151,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
                                 _manager(self.hass).add_room,
                                 room,
                             )
-                        except WNHFConfigurationError as err:
+                        except RedQueenConfigurationError as err:
                             if "Semantic object ID already exists" in str(err):
                                 errors[CONF_AREA_ID] = "room_already_configured"
                             else:
@@ -1181,7 +1181,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
         manager = _manager(self.hass)
         try:
             room_options = await self.hass.async_add_executor_job(manager.room_options)
-        except WNHFConfigurationError:
+        except RedQueenConfigurationError:
             return self.async_abort(reason="no_rooms_configured")
         if not room_options:
             return self.async_abort(reason="no_rooms_configured")
@@ -1207,7 +1207,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
                         manager.add_light,
                         light,
                     )
-                except WNHFConfigurationError as err:
+                except RedQueenConfigurationError as err:
                     if "Semantic object ID already exists" in str(err):
                         errors["name"] = "light_already_configured"
                     else:
@@ -1244,7 +1244,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
         manager = _manager(self.hass)
         try:
             room_options = await self.hass.async_add_executor_job(manager.room_options)
-        except WNHFConfigurationError:
+        except RedQueenConfigurationError:
             return self.async_abort(reason="no_rooms_configured")
         if not room_options:
             return self.async_abort(reason="no_rooms_configured")
@@ -1287,7 +1287,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
                         manager.add_cover,
                         cover,
                     )
-                except WNHFConfigurationError as err:
+                except RedQueenConfigurationError as err:
                     if "Semantic object ID already exists" in str(err):
                         errors[CONF_COVER_NAME] = "cover_already_configured"
                     else:
@@ -1356,7 +1356,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
                     _manager(self.hass).add_cover,
                     cover,
                 )
-            except WNHFConfigurationError as err:
+            except RedQueenConfigurationError as err:
                 if "Semantic object ID already exists" in str(err):
                     errors["base"] = "cover_already_configured"
                 else:
@@ -1400,7 +1400,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
             room_options = await self.hass.async_add_executor_job(
                 _manager(self.hass).room_options
             )
-        except WNHFConfigurationError:
+        except RedQueenConfigurationError:
             return None
         return room_options or None
 
@@ -1414,7 +1414,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
                 _manager(self.hass).add_opening,
                 opening,
             )
-        except WNHFConfigurationError as err:
+        except RedQueenConfigurationError as err:
             if "Semantic object ID already exists" in str(err):
                 return None, "opening_already_configured"
             return None, "cannot_apply_object"
@@ -1766,7 +1766,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
                         _manager(self.hass).add_plant,
                         plant,
                     )
-                except WNHFConfigurationError as err:
+                except RedQueenConfigurationError as err:
                     if "Semantic object ID already exists" in str(err):
                         errors[CONF_PLANT_NAME] = "plant_already_configured"
                     else:
@@ -1832,7 +1832,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
                 manager.object_options,
                 object_type,
             )
-        except WNHFConfigurationError:
+        except RedQueenConfigurationError:
             return self.async_abort(reason="maintenance_unavailable")
         if not options:
             return self.async_abort(reason="no_managed_objects")
@@ -1846,7 +1846,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
                     object_type,
                     object_id,
                 )
-            except WNHFConfigurationError:
+            except RedQueenConfigurationError:
                 errors[CONF_OBJECT_ID] = "object_not_found"
             else:
                 self._pending_object_type = object_type
@@ -1918,7 +1918,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
                 manager.object_options,
                 "openings",
             )
-        except WNHFConfigurationError:
+        except RedQueenConfigurationError:
             return self.async_abort(reason="maintenance_unavailable")
         if not options:
             return self.async_abort(reason="no_managed_objects")
@@ -1932,7 +1932,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
                     "openings",
                     object_id,
                 )
-            except WNHFConfigurationError:
+            except RedQueenConfigurationError:
                 errors[CONF_OBJECT_ID] = "object_not_found"
             else:
                 self._pending_object_type = "openings"
@@ -1986,7 +1986,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
                 str(current["id"]),
                 replacement,
             )
-        except WNHFConfigurationError:
+        except RedQueenConfigurationError:
             return None, "cannot_apply_object"
 
         self._pending_object = None
@@ -2868,7 +2868,7 @@ class WNHFOptionsFlow(SmartLightingOptionsMixin, config_entries.OptionsFlowWithR
                         object_type,
                         str(current["id"]),
                     )
-                except WNHFConfigurationError as err:
+                except RedQueenConfigurationError as err:
                     message = str(err)
                     if (
                         "Room is still referenced" in message

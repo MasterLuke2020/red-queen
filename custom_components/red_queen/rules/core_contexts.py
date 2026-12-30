@@ -1,4 +1,4 @@
-"""Universal WNHF context rules shipped by the framework."""
+"""Universal Red Queen context rules shipped by the framework."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from .model import Rule, RuleCondition, RuleRegistry
 
 
 def core_context_registry() -> RuleRegistry:
-    """Return the four universal, versioned WNHF core contexts."""
+    """Return the four universal, versioned Red Queen core contexts."""
     return RuleRegistry(
         rules=(
             Rule(

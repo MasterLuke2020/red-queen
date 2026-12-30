@@ -243,7 +243,7 @@ class AccessResultCatalog:
         """Return the complete machine-readable catalog."""
         definitions = cls.definitions()
         return {
-            "catalog_id": "wnhf.access_result_codes",
+            "catalog_id": "red_queen.access_result_codes",
             "version": cls.VERSION,
             "count": len(definitions),
             "definitions": [item.as_dict() for item in definitions],

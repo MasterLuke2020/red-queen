@@ -1,4 +1,4 @@
-"""Performance metrics for WNHF."""
+"""Performance metrics for Red Queen."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Any
 
 @dataclass(slots=True)
 class ActionPerformance:
-    """Measurements for one WNHF action."""
+    """Measurements for one Red Queen action."""
 
     action_id: str
     calls: int = 0
@@ -64,7 +64,7 @@ class ActionPerformance:
 
 @dataclass(slots=True)
 class PerformanceStore:
-    """In-memory WNHF performance store."""
+    """In-memory Red Queen performance store."""
 
     actions: dict[str, ActionPerformance] = field(default_factory=dict)
     last_action_id: str | None = None

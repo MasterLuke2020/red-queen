@@ -1,4 +1,4 @@
-"""Native binary sensors for WNHF."""
+"""Native binary sensors for Red Queen."""
 
 from __future__ import annotations
 
@@ -14,14 +14,14 @@ from homeassistant.helpers.event import async_track_state_change_event
 from .const import DATA_ENGINE, DOMAIN, VERSION
 from .device import room_device_info
 from .domain.opening import Opening
-from .engine import WNHFEngine
+from .engine import RedQueenEngine
 from .entity import (
-    WNHFDiagnosticEntity,
-    WNHFLightingEntity,
-    WNHFOpeningEntity,
-    WNHFSecurityEntity,
-    WNHFValidationEntity,
-    WNHFHouseEntity,
+    RedQueenDiagnosticEntity,
+    RedQueenLightingEntity,
+    RedQueenOpeningEntity,
+    RedQueenSecurityEntity,
+    RedQueenValidationEntity,
+    RedQueenHouseEntity,
 )
 
 
@@ -31,24 +31,24 @@ async def _async_setup_entities(
     async_add_entities: AddEntitiesCallback,
     discovery_info: dict | None = None,
 ) -> None:
-    """Set up native WNHF binary sensors."""
-    engine: WNHFEngine = hass.data[DOMAIN][DATA_ENGINE]
+    """Set up native Red Queen binary sensors."""
+    engine: RedQueenEngine = hass.data[DOMAIN][DATA_ENGINE]
     house = engine._require_house()
     async_add_entities(
         [
-            WNHFNativeLightingAnyOn(hass, engine),
-            WNHFNativeLightingAllOff(hass, engine),
-            WNHFFrameworkHealthy(hass, engine),
-            WNHFNativeOpeningsAnyOpen(hass, engine),
-            WNHFNativeOpeningsAllClosed(hass, engine),
-            WNHFNativeSecuritySecure(hass, engine),
-            WNHFNativeSecurityAlert(hass, engine),
-            WNHFAccessAllAvailable(hass, engine),
-            WNHFAccessAttentionRequired(hass, engine),
-            WNHFRegistryValid(hass, engine),
-            WNHFHouseReady(hass, engine),
+            RedQueenNativeLightingAnyOn(hass, engine),
+            RedQueenNativeLightingAllOff(hass, engine),
+            RedQueenFrameworkHealthy(hass, engine),
+            RedQueenNativeOpeningsAnyOpen(hass, engine),
+            RedQueenNativeOpeningsAllClosed(hass, engine),
+            RedQueenNativeSecuritySecure(hass, engine),
+            RedQueenNativeSecurityAlert(hass, engine),
+            RedQueenAccessAllAvailable(hass, engine),
+            RedQueenAccessAttentionRequired(hass, engine),
+            RedQueenRegistryValid(hass, engine),
+            RedQueenHouseReady(hass, engine),
             *(
-                WNHFNativeOpeningState(hass, engine, opening)
+                RedQueenNativeOpeningState(hass, engine, opening)
                 for opening in sorted(
                     house.enabled_openings,
                     key=lambda item: (
@@ -68,7 +68,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up WNHF entities from a config entry."""
+    """Set up Red Queen entities from a config entry."""
     await _async_setup_entities(
         hass,
         {},
@@ -92,18 +92,18 @@ async def async_setup_platform(
     )
 
 
-class WNHFNativeLightingAnyOn(WNHFLightingEntity, BinarySensorEntity):
-    """Report whether any enabled WNHF light object is on."""
+class RedQueenNativeLightingAnyOn(RedQueenLightingEntity, BinarySensorEntity):
+    """Report whether any enabled Red Queen light object is on."""
 
     _attr_icon = "mdi:lightbulb-on"
 
-    def __init__(self, hass: HomeAssistant, engine: WNHFEngine) -> None:
+    def __init__(self, hass: HomeAssistant, engine: RedQueenEngine) -> None:
         super().__init__(
             hass,
             engine,
             "Red Queen Lighting Any On",
-            "wnhf_lighting_any_on",
-            "wnhf_lighting_any_on",
+            "red_queen_lighting_any_on",
+            "red_queen_lighting_any_on",
         )
 
     @property
@@ -123,18 +123,18 @@ class WNHFNativeLightingAnyOn(WNHFLightingEntity, BinarySensorEntity):
         return attrs
 
 
-class WNHFNativeLightingAllOff(WNHFLightingEntity, BinarySensorEntity):
-    """Report whether all enabled WNHF light objects are off."""
+class RedQueenNativeLightingAllOff(RedQueenLightingEntity, BinarySensorEntity):
+    """Report whether all enabled Red Queen light objects are off."""
 
     _attr_icon = "mdi:lightbulb-off"
 
-    def __init__(self, hass: HomeAssistant, engine: WNHFEngine) -> None:
+    def __init__(self, hass: HomeAssistant, engine: RedQueenEngine) -> None:
         super().__init__(
             hass,
             engine,
             "Red Queen Lighting All Off",
-            "wnhf_lighting_all_off",
-            "wnhf_lighting_all_off",
+            "red_queen_lighting_all_off",
+            "red_queen_lighting_all_off",
         )
 
     @property
@@ -142,18 +142,18 @@ class WNHFNativeLightingAllOff(WNHFLightingEntity, BinarySensorEntity):
         return self.engine.lighting_count_on() == 0
 
 
-class WNHFFrameworkHealthy(WNHFDiagnosticEntity, BinarySensorEntity):
-    """Report whether the WNHF framework is operational."""
+class RedQueenFrameworkHealthy(RedQueenDiagnosticEntity, BinarySensorEntity):
+    """Report whether the Red Queen framework is operational."""
 
     _attr_icon = "mdi:heart-pulse"
 
-    def __init__(self, hass: HomeAssistant, engine: WNHFEngine) -> None:
+    def __init__(self, hass: HomeAssistant, engine: RedQueenEngine) -> None:
         super().__init__(
             hass,
             engine,
             "Red Queen Framework Healthy",
-            "wnhf_framework_healthy",
-            "wnhf_framework_healthy",
+            "red_queen_framework_healthy",
+            "red_queen_framework_healthy",
         )
 
     @property
@@ -176,18 +176,18 @@ class WNHFFrameworkHealthy(WNHFDiagnosticEntity, BinarySensorEntity):
         return attrs
 
 
-class WNHFNativeOpeningsAnyOpen(WNHFOpeningEntity, BinarySensorEntity):
-    """Report whether any WNHF opening is currently open."""
+class RedQueenNativeOpeningsAnyOpen(RedQueenOpeningEntity, BinarySensorEntity):
+    """Report whether any Red Queen opening is currently open."""
 
     _attr_icon = "mdi:door-open"
 
-    def __init__(self, hass: HomeAssistant, engine: WNHFEngine) -> None:
+    def __init__(self, hass: HomeAssistant, engine: RedQueenEngine) -> None:
         super().__init__(
             hass,
             engine,
             "Red Queen Openings Any Open",
-            "wnhf_openings_any_open",
-            "wnhf_openings_any_open",
+            "red_queen_openings_any_open",
+            "red_queen_openings_any_open",
         )
 
     @property
@@ -207,18 +207,18 @@ class WNHFNativeOpeningsAnyOpen(WNHFOpeningEntity, BinarySensorEntity):
         return attrs
 
 
-class WNHFNativeOpeningsAllClosed(WNHFOpeningEntity, BinarySensorEntity):
-    """Report whether every enabled WNHF opening is closed."""
+class RedQueenNativeOpeningsAllClosed(RedQueenOpeningEntity, BinarySensorEntity):
+    """Report whether every enabled Red Queen opening is closed."""
 
     _attr_icon = "mdi:shield-home"
 
-    def __init__(self, hass: HomeAssistant, engine: WNHFEngine) -> None:
+    def __init__(self, hass: HomeAssistant, engine: RedQueenEngine) -> None:
         super().__init__(
             hass,
             engine,
             "Red Queen Openings All Closed",
-            "wnhf_openings_all_closed",
-            "wnhf_openings_all_closed",
+            "red_queen_openings_all_closed",
+            "red_queen_openings_all_closed",
         )
 
     @property
@@ -226,7 +226,7 @@ class WNHFNativeOpeningsAllClosed(WNHFOpeningEntity, BinarySensorEntity):
         return self.engine.opening_count_open() == 0
 
 
-class WNHFNativeOpeningState(BinarySensorEntity):
+class RedQueenNativeOpeningState(BinarySensorEntity):
     """Expose one semantic opening on its Red Queen room device."""
 
     _attr_should_poll = False
@@ -235,7 +235,7 @@ class WNHFNativeOpeningState(BinarySensorEntity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         opening: Opening,
     ) -> None:
         self.hass = hass
@@ -243,8 +243,8 @@ class WNHFNativeOpeningState(BinarySensorEntity):
         self.opening_object = opening
         slug = opening.object_id.removeprefix("opening.").replace(".", "_")
         self._attr_name = f"Red Queen {opening.name}"
-        self._attr_unique_id = f"wnhf_opening_{slug}"
-        self._attr_suggested_object_id = f"wnhf_opening_{slug}"
+        self._attr_unique_id = f"red_queen_opening_{slug}"
+        self._attr_suggested_object_id = f"red_queen_opening_{slug}"
         self._attr_device_info = room_device_info(engine, opening.room_id)
         self._attr_device_class = {
             "window": BinarySensorDeviceClass.WINDOW,
@@ -311,7 +311,7 @@ class WNHFNativeOpeningState(BinarySensorEntity):
             self.opening_object.object_id
         )
         return {
-            "wnhf_id": self.opening_object.object_id,
+            "red_queen_id": self.opening_object.object_id,
             "room_id": self.opening_object.room_id,
             "opening_type": self.opening_object.opening_type,
             "normalized_state": snapshot.state,
@@ -323,18 +323,18 @@ class WNHFNativeOpeningState(BinarySensorEntity):
         }
 
 
-class WNHFNativeSecuritySecure(WNHFSecurityEntity, BinarySensorEntity):
+class RedQueenNativeSecuritySecure(RedQueenSecurityEntity, BinarySensorEntity):
     """Report whether the building is objectively secure."""
 
     _attr_icon = "mdi:shield-check"
 
-    def __init__(self, hass: HomeAssistant, engine: WNHFEngine) -> None:
+    def __init__(self, hass: HomeAssistant, engine: RedQueenEngine) -> None:
         super().__init__(
             hass,
             engine,
             "Red Queen Security Secure",
-            "wnhf_security_secure",
-            "wnhf_security_secure",
+            "red_queen_security_secure",
+            "red_queen_security_secure",
         )
 
     @property
@@ -363,18 +363,18 @@ class WNHFNativeSecuritySecure(WNHFSecurityEntity, BinarySensorEntity):
         return attrs
 
 
-class WNHFNativeSecurityAlert(WNHFSecurityEntity, BinarySensorEntity):
+class RedQueenNativeSecurityAlert(RedQueenSecurityEntity, BinarySensorEntity):
     """Report whether an objective security alert is active."""
 
     _attr_icon = "mdi:shield-alert"
 
-    def __init__(self, hass: HomeAssistant, engine: WNHFEngine) -> None:
+    def __init__(self, hass: HomeAssistant, engine: RedQueenEngine) -> None:
         super().__init__(
             hass,
             engine,
             "Red Queen Security Alert",
-            "wnhf_security_alert",
-            "wnhf_security_alert",
+            "red_queen_security_alert",
+            "red_queen_security_alert",
         )
 
     @property
@@ -397,18 +397,18 @@ class WNHFNativeSecurityAlert(WNHFSecurityEntity, BinarySensorEntity):
 
 
 
-class WNHFAccessAllAvailable(WNHFSecurityEntity, BinarySensorEntity):
+class RedQueenAccessAllAvailable(RedQueenSecurityEntity, BinarySensorEntity):
     """Report whether all enabled Access feedback is available."""
 
     _attr_icon = "mdi:access-point-check"
 
-    def __init__(self, hass: HomeAssistant, engine: WNHFEngine) -> None:
+    def __init__(self, hass: HomeAssistant, engine: RedQueenEngine) -> None:
         super().__init__(
             hass,
             engine,
             "Red Queen Access All Available",
-            "wnhf_access_all_available",
-            "wnhf_access_all_available",
+            "red_queen_access_all_available",
+            "red_queen_access_all_available",
         )
 
     @property
@@ -429,21 +429,21 @@ class WNHFAccessAllAvailable(WNHFSecurityEntity, BinarySensorEntity):
         return attrs
 
 
-class WNHFAccessAttentionRequired(
-    WNHFSecurityEntity,
+class RedQueenAccessAttentionRequired(
+    RedQueenSecurityEntity,
     BinarySensorEntity,
 ):
     """Report whether Access runtime requires technical attention."""
 
     _attr_icon = "mdi:shield-alert-outline"
 
-    def __init__(self, hass: HomeAssistant, engine: WNHFEngine) -> None:
+    def __init__(self, hass: HomeAssistant, engine: RedQueenEngine) -> None:
         super().__init__(
             hass,
             engine,
             "Red Queen Access Attention Required",
-            "wnhf_access_attention_required",
-            "wnhf_access_attention_required",
+            "red_queen_access_attention_required",
+            "red_queen_access_attention_required",
         )
 
     @property
@@ -464,18 +464,18 @@ class WNHFAccessAttentionRequired(
         return attrs
 
 
-class WNHFRegistryValid(WNHFValidationEntity, BinarySensorEntity):
+class RedQueenRegistryValid(RedQueenValidationEntity, BinarySensorEntity):
     """Report whether the latest full validation has no errors."""
 
     _attr_icon = "mdi:database-check"
 
-    def __init__(self, hass: HomeAssistant, engine: WNHFEngine) -> None:
+    def __init__(self, hass: HomeAssistant, engine: RedQueenEngine) -> None:
         super().__init__(
             hass,
             engine,
             "Red Queen Registry Valid",
-            "wnhf_registry_valid",
-            "wnhf_registry_valid",
+            "red_queen_registry_valid",
+            "red_queen_registry_valid",
         )
 
     @property
@@ -502,18 +502,18 @@ class WNHFRegistryValid(WNHFValidationEntity, BinarySensorEntity):
         return attrs
 
 
-class WNHFHouseReady(WNHFHouseEntity, BinarySensorEntity):
+class RedQueenHouseReady(RedQueenHouseEntity, BinarySensorEntity):
     """Report whether the house is secure and free of framework errors."""
 
     _attr_icon = "mdi:home-check"
 
-    def __init__(self, hass: HomeAssistant, engine: WNHFEngine) -> None:
+    def __init__(self, hass: HomeAssistant, engine: RedQueenEngine) -> None:
         super().__init__(
             hass,
             engine,
             "Red Queen House Ready",
-            "wnhf_house_ready",
-            "wnhf_house_ready",
+            "red_queen_house_ready",
+            "red_queen_house_ready",
         )
 
     @property

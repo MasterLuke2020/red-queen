@@ -1,5 +1,5 @@
 contract:
-  id: wnhf.provider_registry
+  id: red_queen.provider_registry
   version: '1.0'
   implementation: 1.0-stage4.5.2
 indexes:

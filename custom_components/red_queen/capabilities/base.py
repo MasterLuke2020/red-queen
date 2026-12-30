@@ -1,4 +1,4 @@
-"""Stable semantic capability contract for WNHF."""
+"""Stable semantic capability contract for Red Queen."""
 
 from __future__ import annotations
 
@@ -156,7 +156,7 @@ def validate_capability_definition(
 def capability_contract_definition() -> dict[str, Any]:
     """Return the public capability contract."""
     return {
-        "contract_id": "wnhf.capability",
+        "contract_id": "red_queen.capability",
         "contract_version": CapabilityDefinition.CONTRACT_VERSION,
         "status": "stable",
         "required_identity": [

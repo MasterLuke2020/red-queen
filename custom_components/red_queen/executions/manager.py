@@ -17,8 +17,8 @@ class LegacyExecutionManager:
     """Resolve legacy Decision actions to the pre-Stage-4.7 executors.
 
     This manager is retained only for compatibility with the legacy
-    ``wnhf.execute`` Decision-ID service. New semantic execution must use
-    :class:`SemanticExecutionManager` through ``wnhf.execution_execute``.
+    ``red_queen.execute`` Decision-ID service. New semantic execution must use
+    :class:`SemanticExecutionManager` through ``red_queen.execution_execute``.
     """
 
     VERSION = "1.0-stage3.5"

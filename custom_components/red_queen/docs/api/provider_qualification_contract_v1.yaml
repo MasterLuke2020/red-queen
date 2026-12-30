@@ -1,8 +1,8 @@
 contract:
-  id: wnhf.provider_qualification
+  id: red_queen.provider_qualification
   version: '1.1'
   status: diagnostic_public
-  service: wnhf.provider_qualification
+  service: red_queen.provider_qualification
   architecture: stage4.7_execution_evidence
 policy:
   canonical_evidence_source: execution_evidence_store

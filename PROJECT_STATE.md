@@ -2,7 +2,7 @@
 
 **Stand:** 2026-12-30
 **Arbeitsbranch:** `namespace-cleanup` (nicht produktiv, nicht veröffentlichen)
-**Meilenstein:** NC1 – lesende Namespace-Inventur bereit; tatsächliche Site-Inventur ausständig.
+**Meilenstein:** NC2A – Quellcode-Entwurfsstand 2.0.0-dev0 lokal statisch/testqualifiziert; NC1 Host-Inventur abgeschlossen, Fremdentitätsklassifikation offen. Keine Installationsfreigabe.
 **Veröffentlichter Ausgangsstand:** Red Queen 1.2.0, Git-Commit
 `bac67c3f2d8650e04236cb0ee596eedd870059e3` (main zum Startzeitpunkt).
 Der für den produktiven Cutover qualifizierte Integrationsinhalt stammt aus
@@ -67,10 +67,11 @@ Historische Git-Commits, archivierte Release-Dokumente, unveränderte Backups
 und das einmalige Migrationswerkzeug sind ausdrücklich aus der Forderung
 nach null aktiven Legacy-Namensräumen ausgenommen.
 
-Die nächste Versionsnummer ist nicht festgelegt. Eine fertige Version muss
-einen unterscheidbaren Release-Stand erhalten; keine Änderung des bereits
-veröffentlichten 1.2.0-Tags. Ein bloßes Upgrade der Integrationsdateien ohne
-gleichzeitige persistente Datenmigration ist für diese Änderung nicht zulässig.
+Für die brechende Änderung wird der unveröffentlichte Arbeitsstand
+`2.0.0-dev0` verwendet. Das ist eine interne Entwicklungskennzeichnung,
+keine Freigabe zur Veröffentlichung von 2.0.0. Endgültige Versionsfreigabe später.
+Der veröffentlichte 1.2.0-Tag bleibt unverändert. Ein bloßes Upgrade der
+Integrationsdateien ohne gleichzeitige persistente Datenmigration ist nicht zulässig.
 
 ## Ausgangslage / Quellinventur NC1
 
@@ -92,8 +93,8 @@ gleichzeitige persistente Datenmigration ist für diese Änderung nicht zulässi
   ausdrücklich voraus. Diese historischen Tests dürfen nicht durch pauschales
   Umschreiben scheinbar bestanden werden: v1.2-Baseline und neue Migration
   getrennt qualifizieren.
-- Bestehende 1.2.0-Integration und veröffentlichter Stand zurzeit unverändert;
-  noch keine bereinigte Laufzeitversion erstellt.
+- 1.2.0-Integration auf dem Host und veröffentlichter Stand unverändert.
+  Der Branch enthält inzwischen einen ausdrücklich unveröffentlichten Laufzeitentwurf.
 - NC1-Tool: `tools/rq_namespace_audit.py`, ausschließlich lesend; 11 neue
   synthetische Tests, insgesamt 119 Unit-Tests lokal erfolgreich.
 - NC1-Scanner: meldet Anzahl und relative Pfade, keine Registry-Werte oder
@@ -104,32 +105,94 @@ gleichzeitige persistente Datenmigration ist für diese Änderung nicht zulässi
   Symlinks, sensible Dateien, große oder dynamische Quellen können nicht
   vollständig inventarisiert werden. Externe Verbraucher benötigen Review.
 
-## Nächster Schritt – NC1 Host-Inventur
+## NC1 – bestätigte Host-Inventur (2026-12-30)
 
-Ein Checkout **des verifizierten Branch-Commits** außerhalb des produktiven
-HA-Verzeichnisses; danach:
+Vom Betreiber vorgelegte Ausgabe des commit-gepinnten NC1-Tools
+(`9372497bd13cf8b1ebfdf87798b293cf95b78d23`):
+
+| Befund | Ergebnis |
+|---|---:|
+| Status | INVENTORY_ONLY |
+| Red-Queen-Config-Entries / alte Entries | 1 / 0 |
+| Red-Queen-Entitäten / Geräte | 245 / 36 |
+| Eigene Unique-IDs mit altem Token | 245 |
+| Eigene Entity-IDs mit altem Token | 124 |
+| Eigene Entity-IDs bereits ohne alten Token | 121 |
+| Entity-ID-/Unique-ID-/Device-ID-Kollisionen | 0 / 0 / 0 |
+| Fremde Entity-IDs mit altem Token | 46 |
+| Fremde Unique-IDs mit altem Token | 50 |
+| HA-Dateien gescannt / mit Legacy-Token | 535 / 182 |
+| Legacy-Token in HA-Konfiguration / Storage / semantischer Konfiguration / RQ-Komponente | 346 / 3003 / 28 / 1251 |
+| Lokaler Nexus-Checkout: Dateien gescannt / mit Legacy-Token | 132 / 0 |
+| Produktions-Writes / Service-Aufrufe / Container-Starts | 0 / 0 / 0 |
+
+Altes Konfigurationsverzeichnis existiert, neues nicht. Vorhandene alte
+Stores: dashboard und smart_living. Editor-Store derzeit nicht vorhanden;
+keinen leeren neuen Store erzeugen. Keine alten Integrationspakete oder
+Config-Entries vorhanden, keine Koexistenz alter/neuer Stores. Keine
+Lesefehler/Trunkierung, keine Blocker; 3 DB-Dateien und 6 sensible Dateien
+bewusst nicht geöffnet. Fremde Einträge sind kein Beweis für eine
+zweite Red-Queen-Integration. Die 46 und 50 sind überlappende Mengen,
+nicht 96 unabhängige Entitäten. Externe Systeme und Recorder noch ungeprüft.
+Die Nexus-Aussage bezieht sich auf den tatsächlich gescannten lokalen Checkout,
+nicht pauschal auf alle remote Branches/versionierten oder späteren Dateien.
+
+## NC2A – Quellcodeentwurf
+
+- `2.0.0-dev0`: neue Unique-ID-Generatoren, vorgeschlagene Entity-IDs,
+  Dashboard-Bindings, Attribute, Events, Signale, Typnamen, Pfad-/Store-Schlüssel,
+  maschinenlesbare Verträge und Konfigurationsbeispiele.
+- 146 aktive Python-/JSON-/YAML-Dateien des Integrationsentwurfs geprüft:
+  keine Vorkommen des alten Tokens in diesem Scope. Historische Markdown-
+  Dokumente sind weiterhin historisches Material; aktive Anwenderdoku und
+  Wiki am Abschluss aktualisieren. Keine neue Integration oder Hardwarefunktion.
+- Startup-Guard verweigert Setup vorhandener Red-Queen-Registry-Zeilen, wenn
+  die Unique-IDs nicht mit `red_queen_` beginnen oder die Ownership
+  widersprüchlich ist. Er erzeugt keine Ersatz-Entitäten und migratiert
+  nichts automatisch. Der Guard ist keine vollständige Prüfung aller Store-
+  oder Recorder-Daten; das bleibt Aufgabe der koordinierten Cutover-Transaktion.
+- Alte 1.2-Domain-Staging-Tools weisen neuere Paketversionen ab. Historische
+  Upgrade-Tests bleiben gegen ihre synthetischen Alt-Fixtures erhalten.
+  Historische 1.2-HA-Domain-Upgrade-CI darf nicht mit dem neuen Kandidaten
+  verwechselt werden; eine aktualisierte Cutover-Prüfung gehört zu NC3.
+- Verifiziert: 125 lokale Unit-Tests, statischer Source-Verifier PASS,
+  Shell-Syntax des angepassten Smoke-Harness PASS. Keine HA-Laufzeit-/Hardware-
+  Qualifikation und kein Testcontainer im Haus gestartet. Noch kein neues
+  Installationspaket, keine Veröffentlichung oder Produktionsmigration.
+
+## Nächster Schritt – NC1.1 Fremdentitätsklassifikation (read-only)
+
+`tools/rq_namespace_foreign.py` gruppiert die Fremdentitäten nach Plattform
+und Config-Entry-Domain. Prüft die hypothetischen Zielkollisionen auch
+unter Einbeziehung der Fremdentitäten; meldet lexikalische Unique-ID-Treffer
+in lokalen YAML-Quellen. Keine Registry-Werte oder Rohkonfiguration werden
+ausgegeben. Eine lexikalische Übereinstimmung ist keine Besitzbestätigung.
+
+Auf dem Server den **verifizierten Branch-Commit** separat auschecken:
 
 ```bash
-sudo python3 -B tools/rq_namespace_audit.py \
-  --config /pfad/zur/ha/config \
-  --nexus /pfad/zum/lokalen/nexus-checkout \
-  --summary
+sudo python3 -B tools/rq_namespace_foreign.py --config /pfad/zur/ha/config --summary
 ```
 
-Der explizite Nexus-Pfad ist optional. Bei Bedarf separat eine ausführliche
-Dateiliste lokal speichern (ohne `--summary`); keine rohe Konfiguration
-einchecken. `INVENTORY_ONLY` heißt Bestandsaufnahme abgeschlossen, keine
-Installationsfreigabe. Bei `BLOCKED` Besitz/Kollisionen prüfen und auflösen.
-Unlesbare Dateien und ausstehende externe Referenzen separat verifizieren.
-Host-Ausgabe ist offen, keine produktiven Schreibvorgänge nachgewiesen oder
-durch dieses Entwicklungswerkzeug beabsichtigt.
+Die detaillierte Ausgabe ohne `--summary` beinhaltet relative Quellen und
+kann lokal gespeichert werden. Host-Befund noch offen. Nach Eingang
+entscheiden, welche fremden Unique-IDs in lokaler YAML definiert sind,
+welche von einer Integration/einem Gerät geliefert werden und welche
+sicher nur als Entity-ID umbenannt werden können. Nutzerziel bleibt die
+vollständige Bereinigung; kein eigenmächtiges Überschreiben eines
+Provider-Identifikators.
+
+Parallel NC3: auf Basis der endgültigen Besitzzuordnung die offline
+Migrationsfunktion, referenzgenaue Transformation, Recorder-Plan und
+vollständige Rückfallprüfung herstellen. Nicht direkt auf Produktion
+anwenden und keine in-place HA-/HACS-Installation des Entwurfs.
 
 ## Folgeschritte
 
 | Phase | Ergebnis / Abnahmekriterien | Status |
 |---|---|---|
-| NC1 | Quell- und Site-Inventur, exakte Besitz-/Kollisionsanalyse, private Referenzen geprüft | Tool bereit; Host-Ausgabe offen |
-| NC2 | Bereinigter Integrationskandidat inkl. neuer Unique-IDs, Events, Attribute, Contract-IDs, Pfade, Stores, Beispiele und aktive Doku; aktualisierte vollständige Tests | offen |
+| NC1 | Quell- und Site-Inventur, exakte Besitz-/Kollisionsanalyse, private Referenzen geprüft | Hauptinventur erfolgt; Fremdklassifikation offen |
+| NC2 | Bereinigter Integrationskandidat inkl. neuer Unique-IDs, Events, Attribute, Contract-IDs, Pfade, Stores, Beispiele und aktive Doku; aktualisierte vollständige Tests | Entwurf 2.0.0-dev0; 125 Tests PASS; keine Laufzeitabnahme |
 | NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus-Änderungen in privatem Repo; kein PLC-Code verändert | offen |
 | NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | offen |
 | NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | offen |

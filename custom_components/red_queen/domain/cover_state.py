@@ -1,4 +1,4 @@
-"""Runtime state model for WNHF covers."""
+"""Runtime state model for Red Queen covers."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from .cover import Cover
 
 
 class CoverState(StrEnum):
-    """Normalized WNHF cover states."""
+    """Normalized Red Queen cover states."""
 
     OPEN = "open"
     CLOSED = "closed"

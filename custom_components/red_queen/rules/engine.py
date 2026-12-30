@@ -1,4 +1,4 @@
-"""Pure, explainable evaluation of WNHF rules."""
+"""Pure, explainable evaluation of Red Queen rules."""
 
 from __future__ import annotations
 

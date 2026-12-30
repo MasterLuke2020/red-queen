@@ -13,8 +13,8 @@ from .device import room_device_info, module_device_info
 from .smart_living_runtime import DATA_SMART_LIVING
 from .domain.cover import Cover
 from .domain.opening import Opening
-from .engine import WNHFEngine
-from .entity import WNHFPlantEntity
+from .engine import RedQueenEngine
+from .entity import RedQueenPlantEntity
 from .native_execution import async_execute_canonical
 from .localization import localized
 
@@ -26,18 +26,18 @@ async def _async_setup_entities(
     discovery_info: dict | None = None,
 ) -> None:
     """Set up explicit room controls backed by canonical execution."""
-    engine: WNHFEngine = hass.data[DOMAIN][DATA_ENGINE]
+    engine: RedQueenEngine = hass.data[DOMAIN][DATA_ENGINE]
     house = engine._require_house()
     async_add_entities(
         [
-            WNHFRecordPlantWateringButton(hass, engine, plant.object_id)
+            RedQueenRecordPlantWateringButton(hass, engine, plant.object_id)
             for plant in sorted(
                 house.enabled_plants,
                 key=lambda item: (item.room_id, item.name, item.object_id),
             )
         ]
         + [
-            WNHFCoverBladeButton(hass, engine, cover, action_id)
+            RedQueenCoverBladeButton(hass, engine, cover, action_id)
             for cover in sorted(
                 house.enabled_covers,
                 key=lambda item: (item.room_id, item.name, item.object_id),
@@ -49,7 +49,7 @@ async def _async_setup_entities(
             if action_id in cover.supported_capability_ids
         ]
         + [
-            WNHFDoorReleaseButton(hass, engine, opening)
+            RedQueenDoorReleaseButton(hass, engine, opening)
             for opening in sorted(
                 house.enabled_openings,
                 key=lambda item: (item.room_id, item.name, item.object_id),
@@ -68,7 +68,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up WNHF button entities from a config entry."""
+    """Set up Red Queen button entities from a config entry."""
     await _async_setup_entities(hass, {}, async_add_entities, None)
 
 
@@ -87,7 +87,7 @@ async def async_setup_platform(
     )
 
 
-class WNHFRecordPlantWateringButton(WNHFPlantEntity, ButtonEntity):
+class RedQueenRecordPlantWateringButton(RedQueenPlantEntity, ButtonEntity):
     """Record one real manual watering event through canonical execution."""
 
     _attr_icon = "mdi:watering-can"
@@ -96,7 +96,7 @@ class WNHFRecordPlantWateringButton(WNHFPlantEntity, ButtonEntity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         plant_id: str,
     ) -> None:
         self.plant_id = plant_id
@@ -111,8 +111,8 @@ class WNHFRecordPlantWateringButton(WNHFPlantEntity, ButtonEntity):
                 de="Gießen protokollieren",
                 en="Record watering",
             ),
-            f"wnhf_plant_water_{slug}",
-            f"wnhf_plant_water_{slug}",
+            f"red_queen_plant_water_{slug}",
+            f"red_queen_plant_water_{slug}",
             plant.room_id,
         )
 
@@ -142,7 +142,7 @@ class WNHFRecordPlantWateringButton(WNHFPlantEntity, ButtonEntity):
         return attrs
 
 
-class WNHFCoverBladeButton(ButtonEntity):
+class RedQueenCoverBladeButton(ButtonEntity):
     """Explicit blade-open or blade-close control on a room device."""
 
     _attr_should_poll = False
@@ -151,7 +151,7 @@ class WNHFCoverBladeButton(ButtonEntity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         cover: Cover,
         action_id: str,
     ) -> None:
@@ -167,8 +167,8 @@ class WNHFCoverBladeButton(ButtonEntity):
         )
         slug = cover.object_id.removeprefix("cover.").replace(".", "_")
         self._attr_name = f"Red Queen {cover.name} – {label}"
-        self._attr_unique_id = f"wnhf_blades_{direction}_{slug}"
-        self._attr_suggested_object_id = f"wnhf_blades_{direction}_{slug}"
+        self._attr_unique_id = f"red_queen_blades_{direction}_{slug}"
+        self._attr_suggested_object_id = f"red_queen_blades_{direction}_{slug}"
         self._attr_device_info = room_device_info(engine, cover.room_id)
         self._attr_icon = (
             "mdi:blinds-open" if direction == "open" else "mdi:blinds"
@@ -217,7 +217,7 @@ class WNHFCoverBladeButton(ButtonEntity):
     @property
     def extra_state_attributes(self) -> dict:
         return {
-            "wnhf_id": self.cover_object.object_id,
+            "red_queen_id": self.cover_object.object_id,
             "room_id": self.cover_object.room_id,
             "canonical_action": self.action_id,
             "verification_scope": "dispatch",
@@ -226,7 +226,7 @@ class WNHFCoverBladeButton(ButtonEntity):
         }
 
 
-class WNHFDoorReleaseButton(ButtonEntity):
+class RedQueenDoorReleaseButton(ButtonEntity):
     """Confirmed electric door-release control on a room device."""
 
     _attr_should_poll = False
@@ -236,7 +236,7 @@ class WNHFDoorReleaseButton(ButtonEntity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         opening: Opening,
     ) -> None:
         self.hass = hass
@@ -247,8 +247,8 @@ class WNHFDoorReleaseButton(ButtonEntity):
             f"Red Queen {opening.name} – "
             + localized(hass, de="Türöffner", en="Door release")
         )
-        self._attr_unique_id = f"wnhf_door_release_{slug}"
-        self._attr_suggested_object_id = f"wnhf_door_release_{slug}"
+        self._attr_unique_id = f"red_queen_door_release_{slug}"
+        self._attr_suggested_object_id = f"red_queen_door_release_{slug}"
         self._attr_device_info = room_device_info(engine, opening.room_id)
 
     async def async_added_to_hass(self) -> None:
@@ -296,7 +296,7 @@ class WNHFDoorReleaseButton(ButtonEntity):
     @property
     def extra_state_attributes(self) -> dict:
         return {
-            "wnhf_id": self.opening_object.object_id,
+            "red_queen_id": self.opening_object.object_id,
             "room_id": self.opening_object.room_id,
             "canonical_action": "openings.release",
             "explicit_confirmation_boundary": "native_button_press",
@@ -312,8 +312,8 @@ class RedQueenSendMessageButton(ButtonEntity):
     _attr_has_entity_name = False
     _attr_icon = "mdi:send-outline"
     _attr_name = "Red Queen Nachricht senden"
-    _attr_unique_id = "wnhf_smart_message_send"
-    _attr_suggested_object_id = "wnhf_message_send"
+    _attr_unique_id = "red_queen_smart_message_send"
+    _attr_suggested_object_id = "red_queen_message_send"
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
@@ -332,8 +332,8 @@ class RedQueenActivateSceneButton(ButtonEntity):
     _attr_has_entity_name = False
     _attr_icon = "mdi:palette-swatch"
     _attr_name = "Red Queen Lichtszene aktivieren"
-    _attr_unique_id = "wnhf_smart_scene_activate"
-    _attr_suggested_object_id = "wnhf_scene_activate"
+    _attr_unique_id = "red_queen_smart_scene_activate"
+    _attr_suggested_object_id = "red_queen_scene_activate"
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.runtime = hass.data[DOMAIN][DATA_SMART_LIVING]

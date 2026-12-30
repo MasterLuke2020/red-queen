@@ -1,4 +1,4 @@
-"""Provider-centric registry for WNHF provider contract v1.0."""
+"""Provider-centric registry for Red Queen provider contract v1.0."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Any
 
 from .base import (
     ProviderContractError,
-    WNHFProvider,
+    RedQueenProvider,
     validate_provider_contract,
 )
 
@@ -36,7 +36,7 @@ class ProviderResolution:
         }
 
 
-class WNHFProviderRegistry:
+class RedQueenProviderRegistry:
     """Provider registry indexed by provider ID and capability ID.
 
     WP-4.5.2 performs deterministic selection by:
@@ -46,13 +46,13 @@ class WNHFProviderRegistry:
     4. provider ID as stable tie-breaker
 
     Discovery remains disabled. Providers are still created explicitly by
-    WNHF core and then registered through this class.
+    Red Queen core and then registered through this class.
     """
 
     VERSION = "1.0-stage4.5.2"
 
     def __init__(self) -> None:
-        self._providers: dict[str, WNHFProvider] = {}
+        self._providers: dict[str, RedQueenProvider] = {}
         self._capabilities: dict[str, set[str]] = {}
         self._revision = 0
 
@@ -61,7 +61,7 @@ class WNHFProviderRegistry:
         """Return registry mutation revision."""
         return self._revision
 
-    def register(self, provider: WNHFProvider) -> None:
+    def register(self, provider: RedQueenProvider) -> None:
         """Register one unique contract-valid provider."""
         errors = validate_provider_contract(provider)
         if errors:
@@ -84,7 +84,7 @@ class WNHFProviderRegistry:
             ).add(provider.provider_id)
         self._revision += 1
 
-    def replace(self, provider: WNHFProvider) -> None:
+    def replace(self, provider: RedQueenProvider) -> None:
         """Replace one provider by stable provider ID."""
         if provider.provider_id in self._providers:
             self.unregister(provider.provider_id)
@@ -93,7 +93,7 @@ class WNHFProviderRegistry:
     def unregister(
         self,
         provider_id: str,
-    ) -> WNHFProvider | None:
+    ) -> RedQueenProvider | None:
         """Remove one provider and all capability-index entries."""
         provider = self._providers.pop(provider_id, None)
         if provider is None:
@@ -113,7 +113,7 @@ class WNHFProviderRegistry:
     def get(
         self,
         provider_id: str,
-    ) -> WNHFProvider | None:
+    ) -> RedQueenProvider | None:
         """Return one provider by stable ID."""
         return self._providers.get(provider_id)
 
@@ -124,7 +124,7 @@ class WNHFProviderRegistry:
         """Return whether one provider ID is registered."""
         return provider_id in self._providers
 
-    def providers(self) -> tuple[WNHFProvider, ...]:
+    def providers(self) -> tuple[RedQueenProvider, ...]:
         """Return all providers in stable provider-ID order."""
         return tuple(
             self._providers[key]
@@ -142,7 +142,7 @@ class WNHFProviderRegistry:
     def providers_for_capability(
         self,
         capability_id: str,
-    ) -> tuple[WNHFProvider, ...]:
+    ) -> tuple[RedQueenProvider, ...]:
         """Return deterministic candidate order for one capability."""
         provider_ids = self._capabilities.get(
             capability_id,
@@ -154,7 +154,7 @@ class WNHFProviderRegistry:
             if provider_id in self._providers
         ]
 
-        def sort_key(provider: WNHFProvider) -> tuple[Any, ...]:
+        def sort_key(provider: RedQueenProvider) -> tuple[Any, ...]:
             runtime = provider.runtime_state()
             return (
                 not runtime.healthy,
@@ -168,7 +168,7 @@ class WNHFProviderRegistry:
     def resolve_provider(
         self,
         capability_id: str,
-    ) -> WNHFProvider | None:
+    ) -> RedQueenProvider | None:
         """Return the preferred provider for one capability."""
         candidates = self.providers_for_capability(capability_id)
         return candidates[0] if candidates else None

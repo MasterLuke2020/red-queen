@@ -1,4 +1,4 @@
-"""Native Home Assistant light entities for WNHF."""
+"""Native Home Assistant light entities for Red Queen."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from .const import (
 )
 from .device import room_device_info
 from .domain.light import Light
-from .engine import WNHFEngine
+from .engine import RedQueenEngine
 from .native_execution import async_execute_canonical
 
 
@@ -29,8 +29,8 @@ async def _async_setup_entities(
     async_add_entities: AddEntitiesCallback,
     discovery_info: dict | None = None,
 ) -> None:
-    """Set up all controllable native WNHF light entities."""
-    engine: WNHFEngine = hass.data[DOMAIN][DATA_ENGINE]
+    """Set up all controllable native Red Queen light entities."""
+    engine: RedQueenEngine = hass.data[DOMAIN][DATA_ENGINE]
     house = engine._require_house()
 
     # DALI RGBW is already exposed as tested asyncua light entities.
@@ -38,7 +38,7 @@ async def _async_setup_entities(
     # duplicate proxy light entities in Home Assistant.
     async_add_entities(
         [
-            WNHFLightEntity(hass, engine, light)
+            RedQueenLightEntity(hass, engine, light)
             for light in house.enabled_lights
             if light.controllable
         ],
@@ -51,7 +51,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up WNHF entities from a config entry."""
+    """Set up Red Queen entities from a config entry."""
     await _async_setup_entities(
         hass,
         {},
@@ -75,7 +75,7 @@ async def async_setup_platform(
     )
 
 
-class WNHFLightEntity(LightEntity):
+class RedQueenLightEntity(LightEntity):
     """Native HA adapter for one impulse-controlled PLC light."""
 
     _attr_should_poll = False
@@ -86,7 +86,7 @@ class WNHFLightEntity(LightEntity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         light: Light,
     ) -> None:
         self.hass = hass
@@ -100,8 +100,8 @@ class WNHFLightEntity(LightEntity):
         )
 
         self._attr_name = f"Red Queen {light.name}"
-        self._attr_unique_id = f"wnhf_{object_slug}"
-        self._attr_suggested_object_id = f"wnhf_{object_slug}"
+        self._attr_unique_id = f"red_queen_{object_slug}"
+        self._attr_suggested_object_id = f"red_queen_{object_slug}"
         self._attr_device_info = room_device_info(
             engine,
             light.room_id,
@@ -168,12 +168,12 @@ class WNHFLightEntity(LightEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Expose WNHF identity and underlying adapter diagnostics."""
+        """Expose Red Queen identity and underlying adapter diagnostics."""
         snapshot = self.engine.light_snapshot(
             self.light_object.object_id
         )
         return {
-            "wnhf_id": self.light_object.object_id,
+            "red_queen_id": self.light_object.object_id,
             "room_id": self.light_object.room_id,
             "control_mode": "momentary_impulse",
             "command_entity_id": self.light_object.command_entity_id,

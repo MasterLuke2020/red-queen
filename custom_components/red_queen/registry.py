@@ -1,4 +1,4 @@
-"""Registry loading, validation, and domain-model construction for WNHF."""
+"""Registry loading, validation, and domain-model construction for Red Queen."""
 
 from __future__ import annotations
 
@@ -15,21 +15,21 @@ from .domain.plant import Plant
 from .domain.room import Room
 
 
-class WNHFRegistryError(Exception):
-    """Raised when a WNHF registry is invalid."""
+class RedQueenRegistryError(Exception):
+    """Raised when a Red Queen registry is invalid."""
 
 
 def _load_yaml(path: Path) -> dict[str, Any]:
     if not path.is_file():
-        raise WNHFRegistryError(f"Registry file not found: {path}")
+        raise RedQueenRegistryError(f"Registry file not found: {path}")
 
     try:
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, yaml.YAMLError) as err:
-        raise WNHFRegistryError(f"Could not read {path}: {err}") from err
+        raise RedQueenRegistryError(f"Could not read {path}: {err}") from err
 
     if not isinstance(raw, dict):
-        raise WNHFRegistryError(f"Root element in {path} must be a dictionary")
+        raise RedQueenRegistryError(f"Root element in {path} must be a dictionary")
 
     return raw
 
@@ -39,14 +39,14 @@ def _load_rooms(path: Path) -> tuple[dict[str, Room], dict[str, Any]]:
     room_list = raw.get("rooms")
 
     if not isinstance(room_list, list):
-        raise WNHFRegistryError(f"'rooms' in {path} must be a list")
+        raise RedQueenRegistryError(f"'rooms' in {path} must be a list")
 
     rooms: dict[str, Room] = {}
     numeric_ids: set[int] = set()
 
     for index, item in enumerate(room_list, start=1):
         if not isinstance(item, dict):
-            raise WNHFRegistryError(f"Room entry #{index} must be a dictionary")
+            raise RedQueenRegistryError(f"Room entry #{index} must be a dictionary")
 
         room_id = item.get("id")
         name = item.get("name")
@@ -58,39 +58,39 @@ def _load_rooms(path: Path) -> tuple[dict[str, Room], dict[str, Any]]:
         aliases = item.get("aliases", [])
 
         if not isinstance(room_id, str) or not room_id:
-            raise WNHFRegistryError(f"Room entry #{index} has no valid 'id'")
+            raise RedQueenRegistryError(f"Room entry #{index} has no valid 'id'")
         if room_id in rooms:
-            raise WNHFRegistryError(f"Duplicate room id: {room_id}")
+            raise RedQueenRegistryError(f"Duplicate room id: {room_id}")
         if not isinstance(name, str) or not name:
-            raise WNHFRegistryError(f"Room '{room_id}' has no valid 'name'")
+            raise RedQueenRegistryError(f"Room '{room_id}' has no valid 'name'")
         if not isinstance(floor_id, str) or not floor_id:
-            raise WNHFRegistryError(f"Room '{room_id}' has no valid 'floor'")
+            raise RedQueenRegistryError(f"Room '{room_id}' has no valid 'floor'")
         if not isinstance(room_type, str) or not room_type:
-            raise WNHFRegistryError(f"Room '{room_id}' has no valid 'type'")
+            raise RedQueenRegistryError(f"Room '{room_id}' has no valid 'type'")
         if not isinstance(enabled, bool):
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Room '{room_id}': 'enabled' must be true or false"
             )
         if not isinstance(tags, list) or not all(
             isinstance(tag, str) for tag in tags
         ):
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Room '{room_id}': 'tags' must be a string list"
             )
         if not isinstance(aliases, list) or not all(
             isinstance(alias, str) for alias in aliases
         ):
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Room '{room_id}': 'aliases' must be a string list"
             )
 
         if numeric_id is not None:
             if not isinstance(numeric_id, int):
-                raise WNHFRegistryError(
+                raise RedQueenRegistryError(
                     f"Room '{room_id}' has a non-integer numeric_id"
                 )
             if numeric_id in numeric_ids:
-                raise WNHFRegistryError(f"Duplicate room numeric_id: {numeric_id}")
+                raise RedQueenRegistryError(f"Duplicate room numeric_id: {numeric_id}")
             numeric_ids.add(numeric_id)
 
         rooms[room_id] = Room(
@@ -113,31 +113,31 @@ def _state_entities(item: dict[str, Any], object_id: str) -> tuple[str, ...]:
     state = item.get("state")
     if state is not None:
         if not isinstance(state, dict):
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Light '{object_id}': 'state' must be a dictionary"
             )
         entity_id = state.get("entity_id")
         if entity_id is not None:
             if not isinstance(entity_id, str) or not entity_id:
-                raise WNHFRegistryError(
+                raise RedQueenRegistryError(
                     f"Light '{object_id}': invalid state entity_id"
                 )
             entities.append(entity_id)
 
     states = item.get("states", [])
     if not isinstance(states, list):
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Light '{object_id}': 'states' must be a list"
         )
 
     for state_item in states:
         if not isinstance(state_item, dict):
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Light '{object_id}': each states entry must be a dictionary"
             )
         entity_id = state_item.get("entity_id")
         if not isinstance(entity_id, str) or not entity_id:
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Light '{object_id}': invalid entity_id in states"
             )
         entities.append(entity_id)
@@ -153,39 +153,39 @@ def _load_lights(
     light_list = raw.get("lights")
 
     if not isinstance(light_list, list):
-        raise WNHFRegistryError(f"'lights' in {path} must be a list")
+        raise RedQueenRegistryError(f"'lights' in {path} must be a list")
 
     lights: dict[str, Light] = {}
     warnings: list[str] = []
 
     for index, item in enumerate(light_list, start=1):
         if not isinstance(item, dict):
-            raise WNHFRegistryError(f"Light entry #{index} must be a dictionary")
+            raise RedQueenRegistryError(f"Light entry #{index} must be a dictionary")
 
         object_id = item.get("id")
         name = item.get("name")
         room_id = item.get("room")
 
         if not isinstance(object_id, str) or not object_id:
-            raise WNHFRegistryError(f"Light entry #{index} has no valid 'id'")
+            raise RedQueenRegistryError(f"Light entry #{index} has no valid 'id'")
         if object_id in lights:
-            raise WNHFRegistryError(f"Duplicate light id: {object_id}")
+            raise RedQueenRegistryError(f"Duplicate light id: {object_id}")
         if not isinstance(name, str) or not name:
-            raise WNHFRegistryError(f"Light '{object_id}' has no valid 'name'")
+            raise RedQueenRegistryError(f"Light '{object_id}' has no valid 'name'")
         if not isinstance(room_id, str) or room_id not in rooms:
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Light '{object_id}' references unknown room '{room_id}'"
             )
 
         enabled = item.get("enabled", True)
         if not isinstance(enabled, bool):
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Light '{object_id}': 'enabled' must be true or false"
             )
 
         control_mode = item.get("control_mode", "monitor_only")
         if control_mode not in {"toggle", "monitor_only", "reserved"}:
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Light '{object_id}': unsupported control_mode '{control_mode}'"
             )
 
@@ -193,14 +193,14 @@ def _load_lights(
         command = item.get("command")
         if command is not None:
             if not isinstance(command, dict):
-                raise WNHFRegistryError(
+                raise RedQueenRegistryError(
                     f"Light '{object_id}': 'command' must be a dictionary"
                 )
             command_entity_id = command.get("entity_id")
             if command_entity_id is not None and (
                 not isinstance(command_entity_id, str) or not command_entity_id
             ):
-                raise WNHFRegistryError(
+                raise RedQueenRegistryError(
                     f"Light '{object_id}': invalid command entity_id"
                 )
 
@@ -231,7 +231,7 @@ def _load_lights(
 def _required_string(mapping: dict[str, Any], key: str, object_id: str, section: str) -> str:
     value = mapping.get(key)
     if not isinstance(value, str) or not value:
-        raise WNHFRegistryError(f"Cover '{object_id}': invalid {section}.{key}")
+        raise RedQueenRegistryError(f"Cover '{object_id}': invalid {section}.{key}")
     return value
 
 def _optional_cover_string(
@@ -244,32 +244,32 @@ def _optional_cover_string(
     if value is None:
         return None
     if not isinstance(value, str) or not value:
-        raise WNHFRegistryError(f"Cover '{object_id}': invalid {section}.{key}")
+        raise RedQueenRegistryError(f"Cover '{object_id}': invalid {section}.{key}")
     return value
 
 def _load_covers(path: Path, rooms: dict[str, Room]) -> tuple[dict[str, Cover], list[str]]:
     raw = _load_yaml(path)
     cover_list = raw.get("covers")
     if not isinstance(cover_list, list):
-        raise WNHFRegistryError(f"'covers' in {path} must be a list")
+        raise RedQueenRegistryError(f"'covers' in {path} must be a list")
     covers: dict[str, Cover] = {}
     warnings: list[str] = []
     for index, item in enumerate(cover_list, start=1):
         if not isinstance(item, dict):
-            raise WNHFRegistryError(f"Cover entry #{index} must be a dictionary")
+            raise RedQueenRegistryError(f"Cover entry #{index} must be a dictionary")
         object_id=item.get("id"); name=item.get("name"); room_id=item.get("room")
         cover_type=item.get("type"); enabled=item.get("enabled",True)
         commands=item.get("commands"); feedback=item.get("feedback"); capabilities=item.get("capabilities")
-        if not isinstance(object_id,str) or not object_id: raise WNHFRegistryError(f"Cover entry #{index} has no valid 'id'")
-        if object_id in covers: raise WNHFRegistryError(f"Duplicate cover id: {object_id}")
-        if not isinstance(name,str) or not name: raise WNHFRegistryError(f"Cover '{object_id}' has no valid 'name'")
-        if not isinstance(room_id,str) or room_id not in rooms: raise WNHFRegistryError(f"Cover '{object_id}' references unknown room '{room_id}'")
-        if cover_type != "venetian_blind": raise WNHFRegistryError(f"Cover '{object_id}' has unsupported type '{cover_type}'")
-        if not isinstance(enabled,bool): raise WNHFRegistryError(f"Cover '{object_id}': 'enabled' must be true or false")
-        if not isinstance(commands,dict): raise WNHFRegistryError(f"Cover '{object_id}': 'commands' must be a dictionary")
-        if not isinstance(feedback,dict): raise WNHFRegistryError(f"Cover '{object_id}': 'feedback' must be a dictionary")
+        if not isinstance(object_id,str) or not object_id: raise RedQueenRegistryError(f"Cover entry #{index} has no valid 'id'")
+        if object_id in covers: raise RedQueenRegistryError(f"Duplicate cover id: {object_id}")
+        if not isinstance(name,str) or not name: raise RedQueenRegistryError(f"Cover '{object_id}' has no valid 'name'")
+        if not isinstance(room_id,str) or room_id not in rooms: raise RedQueenRegistryError(f"Cover '{object_id}' references unknown room '{room_id}'")
+        if cover_type != "venetian_blind": raise RedQueenRegistryError(f"Cover '{object_id}' has unsupported type '{cover_type}'")
+        if not isinstance(enabled,bool): raise RedQueenRegistryError(f"Cover '{object_id}': 'enabled' must be true or false")
+        if not isinstance(commands,dict): raise RedQueenRegistryError(f"Cover '{object_id}': 'commands' must be a dictionary")
+        if not isinstance(feedback,dict): raise RedQueenRegistryError(f"Cover '{object_id}': 'feedback' must be a dictionary")
         if not isinstance(capabilities,list) or not capabilities or not all(isinstance(v,str) and v for v in capabilities):
-            raise WNHFRegistryError(f"Cover '{object_id}' has no valid capabilities list")
+            raise RedQueenRegistryError(f"Cover '{object_id}' has no valid capabilities list")
         blades_open_command = _optional_cover_string(
             commands, "blades_open_entity_id", object_id, "commands"
         )
@@ -278,15 +278,15 @@ def _load_covers(path: Path, rooms: dict[str, Room]) -> tuple[dict[str, Cover], 
         )
         blade_capabilities = {"blades_open", "blades_close"} & set(capabilities)
         if blade_capabilities and blade_capabilities != {"blades_open", "blades_close"}:
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Cover '{object_id}': blade capabilities must be configured as a pair"
             )
         if bool(blades_open_command) != bool(blades_close_command):
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Cover '{object_id}': blade command entities must be configured as a pair"
             )
         if bool(blade_capabilities) != bool(blades_open_command and blades_close_command):
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Cover '{object_id}': blade capabilities and blade command entities must match"
             )
 
@@ -320,13 +320,13 @@ def _optional_enabled_section(
         return None
 
     if not isinstance(section, dict):
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Opening '{object_id}': '{key}' must be a dictionary"
         )
 
     enabled = section.get("enabled", True)
     if not isinstance(enabled, bool):
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Opening '{object_id}': '{key}.enabled' must be true or false"
         )
 
@@ -346,7 +346,7 @@ def _optional_entity_id(
         return None
 
     if not isinstance(value, str) or not value:
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Opening '{object_id}': invalid {section}.{key}"
         )
 
@@ -364,13 +364,13 @@ def _parse_door_lock(
         return None
 
     if opening_type != "door":
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Opening '{object_id}': 'lock' is supported only for type 'door'"
         )
 
     feedback = section.get("feedback")
     if not isinstance(feedback, dict):
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Opening '{object_id}': 'lock.feedback' must be a dictionary"
         )
 
@@ -381,7 +381,7 @@ def _parse_door_lock(
         "lock.feedback",
     )
     if feedback_entity_id is None:
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Opening '{object_id}': lock requires feedback.entity_id"
         )
 
@@ -389,14 +389,14 @@ def _parse_door_lock(
     if not isinstance(locked_states, list) or not locked_states or not all(
         isinstance(value, str) and value for value in locked_states
     ):
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Opening '{object_id}': lock.feedback.locked_states must be "
             "a non-empty string list"
         )
 
     commands = section.get("commands", {})
     if not isinstance(commands, dict):
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Opening '{object_id}': 'lock.commands' must be a dictionary"
         )
 
@@ -429,14 +429,14 @@ def _parse_door_opener(
         return None
 
     if opening_type != "door":
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Opening '{object_id}': 'door_opener' is supported only for "
             "type 'door'"
         )
 
     command = section.get("command")
     if not isinstance(command, dict):
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Opening '{object_id}': 'door_opener.command' must be a "
             "dictionary"
         )
@@ -448,7 +448,7 @@ def _parse_door_opener(
         "door_opener.command",
     )
     if command_entity_id is None:
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Opening '{object_id}': door opener requires command.entity_id"
         )
 
@@ -466,14 +466,14 @@ def _parse_garage_door(
         return None
 
     if opening_type != "garage_door":
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Opening '{object_id}': 'garage' is supported only for type "
             "'garage_door'"
         )
 
     feedback = section.get("feedback")
     if not isinstance(feedback, dict):
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Opening '{object_id}': 'garage.feedback' must be a dictionary"
         )
 
@@ -491,14 +491,14 @@ def _parse_garage_door(
     )
 
     if open_feedback_entity_id is None or closed_feedback_entity_id is None:
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Opening '{object_id}': garage requires both open_entity_id "
             "and closed_entity_id feedback"
         )
 
     command = section.get("command")
     if not isinstance(command, dict):
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Opening '{object_id}': 'garage.command' must be a dictionary"
         )
 
@@ -509,7 +509,7 @@ def _parse_garage_door(
         "garage.command",
     )
     if toggle_command_entity_id is None:
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Opening '{object_id}': garage requires command.toggle_entity_id"
         )
 
@@ -522,7 +522,7 @@ def _parse_garage_door(
         or isinstance(movement_timeout_seconds, bool)
         or movement_timeout_seconds <= 0
     ):
-        raise WNHFRegistryError(
+        raise RedQueenRegistryError(
             f"Opening '{object_id}': garage movement_timeout_seconds must "
             "be a positive number"
         )
@@ -548,14 +548,14 @@ def _load_openings(
     opening_list = raw.get("openings")
 
     if not isinstance(opening_list, list):
-        raise WNHFRegistryError(f"'openings' in {path} must be a list")
+        raise RedQueenRegistryError(f"'openings' in {path} must be a list")
 
     openings: dict[str, Opening] = {}
     warnings: list[str] = []
 
     for index, item in enumerate(opening_list, start=1):
         if not isinstance(item, dict):
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Opening entry #{index} must be a dictionary"
             )
 
@@ -567,17 +567,17 @@ def _load_openings(
         state = item.get("state")
 
         if not isinstance(object_id, str) or not object_id:
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Opening entry #{index} has no valid 'id'"
             )
         if object_id in openings:
-            raise WNHFRegistryError(f"Duplicate opening id: {object_id}")
+            raise RedQueenRegistryError(f"Duplicate opening id: {object_id}")
         if not isinstance(name, str) or not name:
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Opening '{object_id}' has no valid 'name'"
             )
         if not isinstance(room_id, str) or room_id not in rooms:
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Opening '{object_id}' references unknown room '{room_id}'"
             )
         if opening_type not in {
@@ -586,12 +586,12 @@ def _load_openings(
             "sliding_door",
             "garage_door",
         }:
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Opening '{object_id}' has unsupported type "
                 f"'{opening_type}'"
             )
         if not isinstance(enabled, bool):
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Opening '{object_id}': 'enabled' must be true or false"
             )
 
@@ -606,7 +606,7 @@ def _load_openings(
 
         if state is not None:
             if not isinstance(state, dict):
-                raise WNHFRegistryError(
+                raise RedQueenRegistryError(
                     f"Opening '{object_id}': 'state' must be a dictionary"
                 )
 
@@ -619,7 +619,7 @@ def _load_openings(
             open_state_values = state.get("open_states")
 
             if state_entity_id is None:
-                raise WNHFRegistryError(
+                raise RedQueenRegistryError(
                     f"Opening '{object_id}' has no valid state entity_id"
                 )
             if (
@@ -630,14 +630,14 @@ def _load_openings(
                     for value in open_state_values
                 )
             ):
-                raise WNHFRegistryError(
+                raise RedQueenRegistryError(
                     f"Opening '{object_id}' has no valid open_states list"
                 )
 
             open_states = tuple(open_state_values)
 
         elif garage_door is None:
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Opening '{object_id}': 'state' is required unless a "
                 "dedicated garage configuration is present"
             )
@@ -697,13 +697,13 @@ def _load_plants(
     raw = _load_yaml(path)
     plant_list = raw.get("plants")
     if not isinstance(plant_list, list):
-        raise WNHFRegistryError(f"'plants' in {path} must be a list")
+        raise RedQueenRegistryError(f"'plants' in {path} must be a list")
 
     plants: dict[str, Plant] = {}
     warnings: list[str] = []
     for index, item in enumerate(plant_list, start=1):
         if not isinstance(item, dict):
-            raise WNHFRegistryError(f"Plant entry #{index} must be a dictionary")
+            raise RedQueenRegistryError(f"Plant entry #{index} must be a dictionary")
 
         object_id = item.get("id")
         name = item.get("name")
@@ -715,37 +715,37 @@ def _load_plants(
         moisture_sensor_entity_id = item.get("moisture_sensor_entity_id")
 
         if not isinstance(object_id, str) or not object_id:
-            raise WNHFRegistryError(f"Plant entry #{index} has no valid 'id'")
+            raise RedQueenRegistryError(f"Plant entry #{index} has no valid 'id'")
         if not object_id.startswith("plant."):
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Plant '{object_id}' must use the semantic 'plant.' ID prefix"
             )
         if object_id in plants:
-            raise WNHFRegistryError(f"Duplicate plant id: {object_id}")
+            raise RedQueenRegistryError(f"Duplicate plant id: {object_id}")
         if not isinstance(name, str) or not name:
-            raise WNHFRegistryError(f"Plant '{object_id}' has no valid 'name'")
+            raise RedQueenRegistryError(f"Plant '{object_id}' has no valid 'name'")
         if not isinstance(species, str) or not species:
-            raise WNHFRegistryError(f"Plant '{object_id}' has no valid 'species'")
+            raise RedQueenRegistryError(f"Plant '{object_id}' has no valid 'species'")
         if not isinstance(room_id, str) or room_id not in rooms:
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Plant '{object_id}' references unknown room '{room_id}'"
             )
         if not isinstance(location, str) or not location:
-            raise WNHFRegistryError(f"Plant '{object_id}' has no valid 'location'")
+            raise RedQueenRegistryError(f"Plant '{object_id}' has no valid 'location'")
         if not isinstance(interval, int) or isinstance(interval, bool) or interval < 1:
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Plant '{object_id}': watering_interval_days must be a "
                 "positive integer"
             )
         if not isinstance(enabled, bool):
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Plant '{object_id}': 'enabled' must be true or false"
             )
         if moisture_sensor_entity_id is not None and (
             not isinstance(moisture_sensor_entity_id, str)
             or not moisture_sensor_entity_id
         ):
-            raise WNHFRegistryError(
+            raise RedQueenRegistryError(
                 f"Plant '{object_id}': invalid moisture_sensor_entity_id"
             )
 
@@ -772,7 +772,7 @@ def _load_plants(
 
 
 def load_house(registry_dir: Path) -> tuple[House, tuple[str, ...]]:
-    """Load, validate, and build the WNHF house domain model."""
+    """Load, validate, and build the Red Queen house domain model."""
     rooms, rooms_raw = _load_rooms(registry_dir / "rooms.yaml")
     lights, light_warnings = _load_lights(
         registry_dir / "lights.yaml", rooms
@@ -794,9 +794,9 @@ def load_house(registry_dir: Path) -> tuple[House, tuple[str, ...]]:
     house_name = building.get("name", "Red Queen House")
 
     if not isinstance(house_id, str) or not house_id:
-        raise WNHFRegistryError("Building has no valid 'id'")
+        raise RedQueenRegistryError("Building has no valid 'id'")
     if not isinstance(house_name, str) or not house_name:
-        raise WNHFRegistryError("Building has no valid 'name'")
+        raise RedQueenRegistryError("Building has no valid 'name'")
 
     return (
         House(

@@ -11,7 +11,7 @@ from homeassistant.helpers.event import async_track_state_change_event
 from .const import DATA_ENGINE, DOMAIN, VERSION
 from .device import room_device_info
 from .domain.opening import Opening
-from .engine import WNHFEngine
+from .engine import RedQueenEngine
 from .native_execution import async_execute_canonical
 from .localization import localized
 
@@ -23,10 +23,10 @@ async def _async_setup_entities(
     discovery_info: dict | None = None,
 ) -> None:
     """Set up one native lock for every configured semantic door lock."""
-    engine: WNHFEngine = hass.data[DOMAIN][DATA_ENGINE]
+    engine: RedQueenEngine = hass.data[DOMAIN][DATA_ENGINE]
     async_add_entities(
         [
-            WNHFDoorLockEntity(hass, engine, opening)
+            RedQueenDoorLockEntity(hass, engine, opening)
             for opening in sorted(
                 engine._require_house().enabled_openings,
                 key=lambda item: (item.room_id, item.name, item.object_id),
@@ -54,7 +54,7 @@ async def async_setup_platform(
     await _async_setup_entities(hass, config, async_add_entities, discovery_info)
 
 
-class WNHFDoorLockEntity(LockEntity):
+class RedQueenDoorLockEntity(LockEntity):
     """Room-associated adapter for one guarded semantic motor lock."""
 
     _attr_should_poll = False
@@ -63,7 +63,7 @@ class WNHFDoorLockEntity(LockEntity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         opening: Opening,
     ) -> None:
         self.hass = hass
@@ -74,8 +74,8 @@ class WNHFDoorLockEntity(LockEntity):
             f"Red Queen {opening.name} – "
             + localized(hass, de="Schloss", en="Lock")
         )
-        self._attr_unique_id = f"wnhf_lock_{slug}"
-        self._attr_suggested_object_id = f"wnhf_lock_{slug}"
+        self._attr_unique_id = f"red_queen_lock_{slug}"
+        self._attr_suggested_object_id = f"red_queen_lock_{slug}"
         self._attr_device_info = room_device_info(engine, opening.room_id)
 
     async def async_added_to_hass(self) -> None:
@@ -136,7 +136,7 @@ class WNHFDoorLockEntity(LockEntity):
             self.opening_object.object_id
         )
         return {
-            "wnhf_id": self.opening_object.object_id,
+            "red_queen_id": self.opening_object.object_id,
             "room_id": self.opening_object.room_id,
             "normalized_lock_state": snapshot.lock_state,
             "door_closed": snapshot.is_closed,

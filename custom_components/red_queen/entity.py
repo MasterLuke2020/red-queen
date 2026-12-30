@@ -1,4 +1,4 @@
-"""Shared native entity support for WNHF."""
+"""Shared native entity support for Red Queen."""
 
 from __future__ import annotations
 
@@ -28,11 +28,11 @@ from .const import (
     SIGNAL_PLANTS_UPDATED,
 )
 from .device import framework_device_info, module_device_info, room_device_info
-from .engine import WNHFEngine
+from .engine import RedQueenEngine
 
 
-class WNHFLightingEntity(Entity):
-    """Base class for native WNHF lighting status entities."""
+class RedQueenLightingEntity(Entity):
+    """Base class for native Red Queen lighting status entities."""
 
     _attr_should_poll = False
     _attr_has_entity_name = False
@@ -40,7 +40,7 @@ class WNHFLightingEntity(Entity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         name: str,
         unique_id: str,
         suggested_object_id: str,
@@ -102,8 +102,8 @@ class WNHFLightingEntity(Entity):
         }
 
 
-class WNHFDiagnosticEntity(Entity):
-    """Base class for native WNHF diagnostic entities."""
+class RedQueenDiagnosticEntity(Entity):
+    """Base class for native Red Queen diagnostic entities."""
 
     _attr_should_poll = False
     _attr_has_entity_name = False
@@ -112,7 +112,7 @@ class WNHFDiagnosticEntity(Entity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         name: str,
         unique_id: str,
         suggested_object_id: str,
@@ -156,8 +156,8 @@ class WNHFDiagnosticEntity(Entity):
         }
 
 
-class WNHFOpeningEntity(Entity):
-    """Base class for native WNHF opening status entities."""
+class RedQueenOpeningEntity(Entity):
+    """Base class for native Red Queen opening status entities."""
 
     _attr_should_poll = False
     _attr_has_entity_name = False
@@ -165,7 +165,7 @@ class WNHFOpeningEntity(Entity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         name: str,
         unique_id: str,
         suggested_object_id: str,
@@ -220,7 +220,7 @@ class WNHFOpeningEntity(Entity):
         }
 
 
-class WNHFPlantEntity(Entity):
+class RedQueenPlantEntity(Entity):
     """Base class for room-associated Plant Care entities."""
 
     _attr_should_poll = True
@@ -229,7 +229,7 @@ class WNHFPlantEntity(Entity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         name: str,
         unique_id: str,
         suggested_object_id: str,
@@ -268,13 +268,13 @@ class WNHFPlantEntity(Entity):
         return {"module": "Plant Care", "version": VERSION}
 
 
-class WNHFSecurityEntity(WNHFOpeningEntity):
-    """Base class for native WNHF security entities."""
+class RedQueenSecurityEntity(RedQueenOpeningEntity):
+    """Base class for native Red Queen security entities."""
 
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         name: str,
         unique_id: str,
         suggested_object_id: str,
@@ -300,8 +300,8 @@ class WNHFSecurityEntity(WNHFOpeningEntity):
         }
 
 
-class WNHFValidationEntity(WNHFDiagnosticEntity):
-    """Base class for WNHF validator entities."""
+class RedQueenValidationEntity(RedQueenDiagnosticEntity):
+    """Base class for Red Queen validator entities."""
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
@@ -321,8 +321,8 @@ class WNHFValidationEntity(WNHFDiagnosticEntity):
         }
 
 
-class WNHFHouseEntity(Entity):
-    """Base class for aggregate WNHF House Engine entities."""
+class RedQueenHouseEntity(Entity):
+    """Base class for aggregate Red Queen House Engine entities."""
 
     _attr_should_poll = False
     _attr_has_entity_name = False
@@ -330,7 +330,7 @@ class WNHFHouseEntity(Entity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         name: str,
         unique_id: str,
         suggested_object_id: str,
@@ -388,7 +388,7 @@ class WNHFHouseEntity(Entity):
         }
 
 
-class WNHFCapabilityEntity(Entity):
+class RedQueenCapabilityEntity(Entity):
     """Base class for capability/provider diagnostic entities."""
 
     _attr_should_poll = False
@@ -397,7 +397,7 @@ class WNHFCapabilityEntity(Entity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         name: str,
         unique_id: str,
         suggested_object_id: str,
@@ -439,7 +439,7 @@ class WNHFCapabilityEntity(Entity):
         }
 
 
-class WNHFRuleEntity(Entity):
+class RedQueenRuleEntity(Entity):
     """Base class for generic Rule Engine diagnostics."""
 
     _attr_should_poll = False
@@ -448,7 +448,7 @@ class WNHFRuleEntity(Entity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         name: str,
         unique_id: str,
         suggested_object_id: str,
@@ -492,7 +492,7 @@ class WNHFRuleEntity(Entity):
         }
 
 
-class WNHFContextEntity(Entity):
+class RedQueenContextEntity(Entity):
     """Base class for semantic Context Engine entities."""
 
     _attr_should_poll = False
@@ -501,7 +501,7 @@ class WNHFContextEntity(Entity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         name: str,
         unique_id: str,
         suggested_object_id: str,
@@ -561,7 +561,7 @@ class WNHFContextEntity(Entity):
         }
 
 
-class WNHFPolicyEntity(Entity):
+class RedQueenPolicyEntity(Entity):
     """Base class for Policy Engine diagnostic entities."""
 
     _attr_should_poll = False
@@ -570,7 +570,7 @@ class WNHFPolicyEntity(Entity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         name: str,
         unique_id: str,
         suggested_object_id: str,
@@ -615,7 +615,7 @@ class WNHFPolicyEntity(Entity):
         }
 
 
-class WNHFDecisionEntity(Entity):
+class RedQueenDecisionEntity(Entity):
     """Base class for read-only Decision Engine entities."""
 
     _attr_should_poll = False
@@ -624,7 +624,7 @@ class WNHFDecisionEntity(Entity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         name: str,
         unique_id: str,
         suggested_object_id: str,
@@ -671,7 +671,7 @@ class WNHFDecisionEntity(Entity):
         }
 
 
-class WNHFExecutionEntity(Entity):
+class RedQueenExecutionEntity(Entity):
     """Base class for dry-run Execution Engine entities."""
 
     _attr_should_poll = False
@@ -680,7 +680,7 @@ class WNHFExecutionEntity(Entity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         name: str,
         unique_id: str,
         suggested_object_id: str,

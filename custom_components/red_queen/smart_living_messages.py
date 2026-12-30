@@ -13,7 +13,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from .const import DOMAIN, SERVICE_EXECUTION_EXECUTE
 from .smart_living_logic import permission
 
-SIGNAL_COMPOSER_UPDATED = "wnhf_smart_living_composer_updated"
+SIGNAL_COMPOSER_UPDATED = "red_queen_smart_living_composer_updated"
 MESSAGE_PROFILES = ("mobile", "voice", "broadcast")
 MESSAGE_PRIORITIES = ("info", "warning", "critical")
 

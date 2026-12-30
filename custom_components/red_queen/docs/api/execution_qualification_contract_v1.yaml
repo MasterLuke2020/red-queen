@@ -1,5 +1,5 @@
 contract:
-  id: wnhf.execution_qualification
+  id: red_queen.execution_qualification
   version: '1.1'
   implementation: 1.1-stage4.7.5B.1
   status: diagnostic_public
@@ -9,7 +9,7 @@ qualifying_result_codes:
 automatic_collection_enabled: true
 persistence_enabled: true
 store:
-  path: /config/wnhf/qualification/execution_evidence_store.json
+  path: /config/red_queen/qualification/execution_evidence_store.json
   store_version: 1.2-stage4.7.7.1
   schema_version: '1.0'
   atomic_persistence: true

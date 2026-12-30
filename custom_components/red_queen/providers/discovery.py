@@ -1,4 +1,4 @@
-"""Controlled automatic discovery of WNHF provider classes."""
+"""Controlled automatic discovery of Red Queen provider classes."""
 
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 
-from .base import WNHFProvider, validate_provider_contract
-from .registry import WNHFProviderRegistry
+from .base import RedQueenProvider, validate_provider_contract
+from .registry import RedQueenProviderRegistry
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,7 +55,7 @@ class DiscoveredProvider:
 
 
 class ProviderDiscovery:
-    """Discover internal WNHF providers without external entry points."""
+    """Discover internal Red Queen providers without external entry points."""
 
     VERSION = "1.1-stage4.7.7.1"
 
@@ -63,7 +63,7 @@ class ProviderDiscovery:
         self,
         hass: HomeAssistant,
         engine: object,
-        registry: WNHFProviderRegistry,
+        registry: RedQueenProviderRegistry,
     ) -> None:
         self._hass = hass
         self._engine = engine
@@ -148,14 +148,14 @@ class ProviderDiscovery:
     @staticmethod
     def _provider_classes(
         module: ModuleType,
-    ) -> tuple[type[WNHFProvider], ...]:
-        result: list[type[WNHFProvider]] = []
+    ) -> tuple[type[RedQueenProvider], ...]:
+        result: list[type[RedQueenProvider]] = []
         for _, candidate in inspect.getmembers(module, inspect.isclass):
-            if candidate is WNHFProvider:
+            if candidate is RedQueenProvider:
                 continue
             if candidate.__module__ != module.__name__:
                 continue
-            if not issubclass(candidate, WNHFProvider):
+            if not issubclass(candidate, RedQueenProvider):
                 continue
             if inspect.isabstract(candidate):
                 continue
@@ -170,7 +170,7 @@ class ProviderDiscovery:
     async def _async_register_class(
         self,
         module_name: str,
-        provider_class: type[WNHFProvider],
+        provider_class: type[RedQueenProvider],
     ) -> None:
         try:
             provider = self._instantiate(provider_class)
@@ -227,8 +227,8 @@ class ProviderDiscovery:
 
     def _instantiate(
         self,
-        provider_class: type[WNHFProvider],
-    ) -> WNHFProvider:
+        provider_class: type[RedQueenProvider],
+    ) -> RedQueenProvider:
         signature = inspect.signature(provider_class)
         parameters = tuple(signature.parameters.values())
         names = {

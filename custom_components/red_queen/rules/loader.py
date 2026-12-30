@@ -1,4 +1,4 @@
-"""YAML loader for declarative WNHF rules."""
+"""YAML loader for declarative Red Queen rules."""
 
 from __future__ import annotations
 

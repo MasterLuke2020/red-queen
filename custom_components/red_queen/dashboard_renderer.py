@@ -295,7 +295,7 @@ def _overview_status_cards(
 
     if model.features.lights or bindings.smart_lights:
         # Include native asyncua DALI RGBW lights in the overall light counter
-        # without creating WNHF proxy light entities or duplicate counts.
+        # without creating Red Queen proxy light entities or duplicate counts.
         light_entities = list(dict.fromkeys([
             *(
                 item.light.entity_id

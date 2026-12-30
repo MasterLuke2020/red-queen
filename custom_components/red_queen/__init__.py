@@ -12,6 +12,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later
 
 from .const import (
@@ -32,10 +33,11 @@ from .const import (
     SIGNAL_EXECUTIONS_UPDATED,
     SIGNAL_EXECUTION_AUDIT_UPDATED,
 )
-from .engine import WNHFEngine
+from .engine import RedQueenEngine
+from .namespace_guard import namespace_ready
 from .smart_living_runtime import SmartLivingRuntime, DATA_SMART_LIVING
 from .domain.house import House
-from .registry import WNHFRegistryError
+from .registry import RedQueenRegistryError
 from .services import async_register_services, async_unregister_services
 from .dashboard_adapter import (
     async_setup_dashboard_adapter,
@@ -79,15 +81,22 @@ async def async_setup_entry(
     entry: ConfigEntry,
 ) -> bool:
     """Set up Red Queen from its config entry."""
+    # Do not let a package-only upgrade create a second set of entities.
+    if not namespace_ready(er.async_get(hass).entities.values(), entry.entry_id):
+        _LOGGER.error(
+            "Red Queen namespace migration required; refusing setup before runtime or service registration"
+        )
+        return False
+
     registry_dir = Path(hass.config.path(*REGISTRY_ROOT))
-    engine = WNHFEngine(hass, registry_dir)
+    engine = RedQueenEngine(hass, registry_dir)
 
     await engine.async_prepare_runtime()
     await engine.provider_discovery.async_discover()
 
     try:
         house = await engine.async_load_registry()
-    except WNHFRegistryError as err:
+    except RedQueenRegistryError as err:
         engine.safe_mode = True
         engine.startup_error = str(err)
         engine.house = House(
@@ -208,7 +217,7 @@ async def async_unload_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
 ) -> bool:
-    """Unload the WNHF config entry."""
+    """Unload the Red Queen config entry."""
     unload_ok = await hass.config_entries.async_unload_platforms(
         entry,
         PLATFORMS,

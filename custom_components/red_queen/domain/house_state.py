@@ -1,4 +1,4 @@
-"""Aggregated runtime state for the complete WNHF house."""
+"""Aggregated runtime state for the complete Red Queen house."""
 
 from __future__ import annotations
 

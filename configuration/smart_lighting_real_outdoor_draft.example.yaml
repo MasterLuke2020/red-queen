@@ -10,7 +10,7 @@
 # Vorplatz Wand, Hof Wand, Garage innen, Terrasse u. a. sind ausgeschlossen.
 # Am 09.11.2026 vom Betreiber bestätigt: Die Straße Up/Down ist
 # light.hof_vorplatz_red_queen_strasse_up_down.
-# light.wnhf_strasse_up_down ist 'unavailable' und bleibt ausgeschlossen.
+# light.red_queen_strasse_up_down ist 'unavailable' und bleibt ausgeschlossen.
 # Garage Außen und Hof Up/Down vor Aktivierung ebenfalls physisch prüfen.
 #
 # Wenn bereits eine 'scenes:'-Liste besteht: Szene in die Liste aufnehmen,
@@ -22,11 +22,11 @@ scenes:
   - id: aussen_grundbeleuchtung
     name: "Außenbeleuchtung – Grundlicht"
     lights:
-      light.wnhf_garage_aussen_up_down:
+      light.red_queen_garage_aussen_up_down:
         state: "on"
       light.hof_vorplatz_red_queen_strasse_up_down:
         state: "on"
-      light.wnhf_hof_up_down:
+      light.red_queen_hof_up_down:
         state: "on"
 
 automations:

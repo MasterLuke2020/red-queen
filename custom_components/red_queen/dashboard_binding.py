@@ -176,78 +176,78 @@ def _object_slug(object_id: str, prefix: str) -> str:
 
 
 def _light_unique_id(object_id: str) -> str:
-    return f"wnhf_{_object_slug(object_id, 'light.')}"
+    return f"red_queen_{_object_slug(object_id, 'light.')}"
 
 
 def _cover_unique_id(object_id: str) -> str:
-    return f"wnhf_{_object_slug(object_id, 'cover.')}"
+    return f"red_queen_{_object_slug(object_id, 'cover.')}"
 
 
 def _cover_position_unique_id(object_id: str) -> str:
-    return f"wnhf_cover_position_{_object_slug(object_id, 'cover.')}"
+    return f"red_queen_cover_position_{_object_slug(object_id, 'cover.')}"
 
 
 def _cover_blade_unique_id(object_id: str, direction: str) -> str:
-    return f"wnhf_blades_{direction}_{_object_slug(object_id, 'cover.')}"
+    return f"red_queen_blades_{direction}_{_object_slug(object_id, 'cover.')}"
 
 
 def _opening_unique_id(object_id: str) -> str:
-    return f"wnhf_opening_{_object_slug(object_id, 'opening.')}"
+    return f"red_queen_opening_{_object_slug(object_id, 'opening.')}"
 
 
 def _garage_unique_id(object_id: str) -> str:
-    return f"wnhf_garage_{_object_slug(object_id, 'opening.')}"
+    return f"red_queen_garage_{_object_slug(object_id, 'opening.')}"
 
 
 def _lock_unique_id(object_id: str) -> str:
-    return f"wnhf_lock_{_object_slug(object_id, 'opening.')}"
+    return f"red_queen_lock_{_object_slug(object_id, 'opening.')}"
 
 
 def _door_release_unique_id(object_id: str) -> str:
-    return f"wnhf_door_release_{_object_slug(object_id, 'opening.')}"
+    return f"red_queen_door_release_{_object_slug(object_id, 'opening.')}"
 
 
 def _plant_care_unique_id(object_id: str) -> str:
-    return f"wnhf_plant_care_{_object_slug(object_id, 'plant.')}"
+    return f"red_queen_plant_care_{_object_slug(object_id, 'plant.')}"
 
 
 def _plant_water_unique_id(object_id: str) -> str:
-    return f"wnhf_plant_water_{_object_slug(object_id, 'plant.')}"
+    return f"red_queen_plant_water_{_object_slug(object_id, 'plant.')}"
 
 
 _GLOBAL_ENTITY_CONTRACT: tuple[tuple[str, str, str], ...] = (
-    ("house_ready", "binary_sensor", "wnhf_house_ready"),
-    ("house_mode", "select", "wnhf_smart_living_house_mode"),
-    ("message_text", "text", "wnhf_smart_message_text"),
-    ("message_profile", "select", "wnhf_smart_message_profile"),
-    ("message_priority", "select", "wnhf_smart_message_priority"),
-    ("message_send", "button", "wnhf_smart_message_send"),
-    ("scene", "select", "wnhf_smart_scene"),
-    ("scene_activate", "button", "wnhf_smart_scene_activate"),
-    ("framework_healthy", "binary_sensor", "wnhf_framework_healthy"),
-    ("registry_valid", "binary_sensor", "wnhf_registry_valid"),
-    ("security_secure", "binary_sensor", "wnhf_security_secure"),
-    ("access_all_available", "binary_sensor", "wnhf_access_all_available"),
+    ("house_ready", "binary_sensor", "red_queen_house_ready"),
+    ("house_mode", "select", "red_queen_smart_living_house_mode"),
+    ("message_text", "text", "red_queen_smart_message_text"),
+    ("message_profile", "select", "red_queen_smart_message_profile"),
+    ("message_priority", "select", "red_queen_smart_message_priority"),
+    ("message_send", "button", "red_queen_smart_message_send"),
+    ("scene", "select", "red_queen_smart_scene"),
+    ("scene_activate", "button", "red_queen_smart_scene_activate"),
+    ("framework_healthy", "binary_sensor", "red_queen_framework_healthy"),
+    ("registry_valid", "binary_sensor", "red_queen_registry_valid"),
+    ("security_secure", "binary_sensor", "red_queen_security_secure"),
+    ("access_all_available", "binary_sensor", "red_queen_access_all_available"),
     (
         "access_attention_required",
         "binary_sensor",
-        "wnhf_access_attention_required",
+        "red_queen_access_attention_required",
     ),
-    ("openings_any_open", "binary_sensor", "wnhf_openings_any_open"),
-    ("lighting_any_on", "binary_sensor", "wnhf_lighting_any_on"),
-    ("lighting_count_on", "sensor", "wnhf_lighting_count_on"),
-    ("openings_count_open", "sensor", "wnhf_openings_count_open"),
-    ("framework_version", "sensor", "wnhf_framework_version"),
-    ("health_score", "sensor", "wnhf_health_score"),
+    ("openings_any_open", "binary_sensor", "red_queen_openings_any_open"),
+    ("lighting_any_on", "binary_sensor", "red_queen_lighting_any_on"),
+    ("lighting_count_on", "sensor", "red_queen_lighting_count_on"),
+    ("openings_count_open", "sensor", "red_queen_openings_count_open"),
+    ("framework_version", "sensor", "red_queen_framework_version"),
+    ("health_score", "sensor", "red_queen_health_score"),
     (
         "registry_validation_status",
         "sensor",
-        "wnhf_registry_validation_status",
+        "red_queen_registry_validation_status",
     ),
     (
         "registry_validation_issues",
         "sensor",
-        "wnhf_registry_validation_issues",
+        "red_queen_registry_validation_issues",
     ),
 )
 

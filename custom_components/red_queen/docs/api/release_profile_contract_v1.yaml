@@ -1,11 +1,11 @@
 contract:
-  id: wnhf.release_profile
+  id: red_queen.release_profile
   version: '1.1'
   services:
-  - wnhf.release_info
-  - wnhf.release_scope
-  - wnhf.public_api
-  - wnhf.qualification
+  - red_queen.release_info
+  - red_queen.release_scope
+  - red_queen.public_api
+  - red_queen.qualification
 release:
   product_name: Red Queen
   framework_version: 1.0.0-rc11
@@ -17,8 +17,8 @@ release:
   candidate_assigned: true
 policy:
   version_does_not_imply_rc_assignment: true
-  canonical_execution_entry: wnhf.execution_execute
-  legacy_execution_entry: wnhf.execute
+  canonical_execution_entry: red_queen.execution_execute
+  legacy_execution_entry: red_queen.execute
   legacy_execution_recommended_for_new_automations: false
 qualification:
   canonical_evidence_source: execution_evidence_store

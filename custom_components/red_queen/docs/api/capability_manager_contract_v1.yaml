@@ -1,5 +1,5 @@
 contract:
-  id: wnhf.capability_manager
+  id: red_queen.capability_manager
   version: '1.0'
   implementation: 1.0-stage4.6.3
 methods:

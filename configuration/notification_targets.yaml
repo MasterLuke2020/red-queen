@@ -1,5 +1,5 @@
 # Red Queen WP-4.7.13.2 reference configuration for the live test house.
-# Install as /config/wnhf/house/registry/notification_targets.yaml.
+# Install as /config/red_queen/house/registry/notification_targets.yaml.
 
 notification_targets:
   - id: notification.target.lukas
@@ -99,8 +99,8 @@ notification_routes:
     log_enabled: true
     dashboard_enabled: true
     context:
-      quiet_mode_entity_id: binary_sensor.wnhf_quiet_mode_active
-      house_state_entity_id: sensor.wnhf_house_state
+      quiet_mode_entity_id: binary_sensor.red_queen_quiet_mode_active
+      house_state_entity_id: sensor.red_queen_house_state
       voice_blocked_states:
         - away
         - vacation

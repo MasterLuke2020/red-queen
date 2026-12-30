@@ -1,4 +1,4 @@
-"""Immutable models for the WNHF Policy Engine."""
+"""Immutable models for the Red Queen Policy Engine."""
 
 from __future__ import annotations
 

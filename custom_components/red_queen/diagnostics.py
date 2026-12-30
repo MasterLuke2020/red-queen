@@ -1,4 +1,4 @@
-"""Diagnostics model for WNHF."""
+"""Diagnostics model for Red Queen."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from typing import Any
 
 @dataclass(frozen=True, slots=True)
 class ModuleDiagnostic:
-    """Runtime information about one WNHF module."""
+    """Runtime information about one Red Queen module."""
 
     module_id: str
     version: str

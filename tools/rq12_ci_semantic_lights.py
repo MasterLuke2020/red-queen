@@ -39,15 +39,15 @@ def check_mapping():
     ]
     entries = [
         registry_entry(ENTITY, OBJECT),
-        registry_entry("light.wnhf_disabled", OBJECT, disabled_by="user"),
-        registry_entry("light.wnhf_other", OBJECT, config_entry_id="other"),
+        registry_entry("light.red_queen_disabled", OBJECT, disabled_by="user"),
+        registry_entry("light.red_queen_other", OBJECT, config_entry_id="other"),
         registry_entry("light.asyncua_proxy", OBJECT, platform="asyncua"),
-        registry_entry("light.wnhf_uncontrollable", "light.house.uncontrolled"),
+        registry_entry("light.red_queen_uncontrollable", "light.house.uncontrolled"),
     ]
     resolved = resolve_semantic_light_bindings(entries, lights, ENTRY)
     assert resolved == {ENTITY: OBJECT}, resolved
-    assert semantic_light_unique_id(OBJECT) == "wnhf_outside_straße_up_down"
-    # User-defined HA entity IDs remain valid even without the wnhf_ prefix.
+    assert semantic_light_unique_id(OBJECT) == "red_queen_outside_straße_up_down"
+    # User-defined HA entity IDs remain valid even without the red_queen_ prefix.
     renamed = registry_entry("light.aussen_strasse", OBJECT)
     assert resolve_semantic_light_bindings([renamed], lights, ENTRY) == {
         "light.aussen_strasse": OBJECT,
@@ -124,7 +124,7 @@ async def check_dispatch():
         assert len(calls) == 2
 
         try:
-            await runtime.async_light_dispatch("light.wnhf_unknown", "turn_on", {})
+            await runtime.async_light_dispatch("light.red_queen_unknown", "turn_on", {})
         except HomeAssistantError:
             pass
         else:

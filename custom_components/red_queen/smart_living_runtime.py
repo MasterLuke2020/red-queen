@@ -38,10 +38,10 @@ from .smart_living_editor import (
 )
 
 _LOGGER = logging.getLogger(__name__)
-SIGNAL_SMART_LIVING_UPDATED = "wnhf_smart_living_updated"
+SIGNAL_SMART_LIVING_UPDATED = "red_queen_smart_living_updated"
 DATA_SMART_LIVING = "smart_living"
 STORAGE_VERSION = 1
-STORAGE_KEY = "wnhf.smart_living"
+STORAGE_KEY = "red_queen.smart_living"
 AUTO_DALI_RE = re.compile(r"^light\.dali_[a-z0-9_]+_rgbw$")
 ENTITY_RE = re.compile(r"^light\.[a-z0-9_]+$")
 
@@ -55,7 +55,7 @@ class SmartLivingRuntime:
         self.manual_mode = "home"
         self.auto_away = False
         self.away_entity_id = "binary_sensor.datawebstateabwesenheit"
-        self.quiet_entity_id = "binary_sensor.wnhf_quiet_mode_active"
+        self.quiet_entity_id = "binary_sensor.red_queen_quiet_mode_active"
         self.manual_pause_entity_id: str | None = None
         self.fallback_interlocks: dict[str, tuple[str, ...]] = {}
         self.rgbw_targets: dict[str, str] = {}
@@ -130,7 +130,7 @@ class SmartLivingRuntime:
         )
 
     def _read_config(self) -> dict[str, Any]:
-        path = Path(self.hass.config.path("wnhf", "smart_living.yaml"))
+        path = Path(self.hass.config.path("red_queen", "smart_living.yaml"))
         raw: dict[str, Any] = {}
         if path.is_file():
             try:
@@ -146,7 +146,7 @@ class SmartLivingRuntime:
                 "away_entity_id", "binary_sensor.datawebstateabwesenheit"
             ),
             "quiet_entity_id": raw.get(
-                "quiet_entity_id", "binary_sensor.wnhf_quiet_mode_active"
+                "quiet_entity_id", "binary_sensor.red_queen_quiet_mode_active"
             ),
             "discover_dali": raw.get("discover_dali", True),
             "manual_pause_entity_id": raw.get("manual_pause_entity_id"),
@@ -216,7 +216,7 @@ class SmartLivingRuntime:
                 and AUTO_DALI_RE.fullmatch(entity_id) is not None
             )
             if auto or entity_id in explicit:
-                if entry.platform in {"wnhf", DOMAIN}:
+                if entry.platform == DOMAIN:
                     raise HomeAssistantError("Recursive Red Queen light binding rejected")
                 discovered[entity_id] = entity_id.removeprefix("light.").replace("_", " ").title()
             # Persisted GUI scene light IDs are explicit opt-ins, NOT an

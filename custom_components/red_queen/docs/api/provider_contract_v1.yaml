@@ -1,5 +1,5 @@
 contract:
-  id: wnhf.provider
+  id: red_queen.provider
   version: '1.0'
   status: stable
 required_identity:

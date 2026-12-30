@@ -1,5 +1,5 @@
 contract:
-  id: wnhf.execution_manager
+  id: red_queen.execution_manager
   version: '1.1'
   implementation: 2.1-rc11
 execution_enabled: true
@@ -30,5 +30,5 @@ real_execution_enabled_actions:
 - plants.record_watering
 semantic_ready_only_actions: []
 public_actions:
-- wnhf.execution_manager
-- wnhf.execution_action
+- red_queen.execution_manager
+- red_queen.execution_action

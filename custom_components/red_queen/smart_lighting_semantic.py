@@ -3,7 +3,7 @@
 These are NOT arbitrary HA light proxies and NOT RGBW sources. A semantic
 light can be used only if it is enabled and controllable in the loaded
 Red Queen house registry, and its entity registry unique_id matches the
-native WNHFLightEntity convention exactly.
+native RedQueenLightEntity convention exactly.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from .const import DOMAIN
 def semantic_light_unique_id(object_id: str) -> str:
     if not isinstance(object_id, str) or not object_id.startswith("light."):
         raise ValueError("Expected a canonical Red Queen light object ID")
-    return "wnhf_" + object_id.removeprefix("light.").replace(".", "_")
+    return "red_queen_" + object_id.removeprefix("light.").replace(".", "_")
 
 
 def resolve_semantic_light_bindings(
@@ -25,9 +25,9 @@ def resolve_semantic_light_bindings(
 ) -> dict[str, str]:
     """Return HA entity_id -> canonical Red Queen object_id.
 
-    No name matching, no WNHF-prefix assumption in HA entity IDs (users may
+    No name matching, no Red Queen-prefix assumption in HA entity IDs (users may
     rename them), no source command entity inference, and no arbitrary
-    'wnhf_id' state-attribute trust. Ambiguous unique IDs are rejected.
+    'red_queen_id' state-attribute trust. Ambiguous unique IDs are rejected.
     """
     possible: dict[str, list[str]] = {}
     for light in enabled_lights:

@@ -36,7 +36,7 @@ from .dashboard_model import (
     build_dashboard_model,
 )
 from .dashboard_renderer import DashboardRenderResult, render_dashboard
-from .engine import WNHFEngine
+from .engine import RedQueenEngine
 
 
 DASHBOARD_GENERATION_CONTRACT_VERSION = "1.0"
@@ -188,10 +188,10 @@ class RedQueenDashboardGenerationService:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
 
-    def _engine(self) -> WNHFEngine:
+    def _engine(self) -> RedQueenEngine:
         domain_data = self.hass.data.get(DOMAIN, {})
         engine = domain_data.get(DATA_ENGINE)
-        if not isinstance(engine, WNHFEngine):
+        if not isinstance(engine, RedQueenEngine):
             raise DashboardGenerationError(
                 "Red Queen runtime engine is not available."
             )

@@ -1,4 +1,4 @@
-"""WNHF cover domain object."""
+"""Red Queen cover domain object."""
 
 from __future__ import annotations
 

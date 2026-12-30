@@ -61,8 +61,8 @@ def scenario(
     legacy_house_state="unknown", legacy_quiet="off", priority="info",
 ):
     route = SimpleNamespace(
-        house_state_entity_id="sensor.wnhf_house_state",
-        quiet_mode_entity_id="binary_sensor.wnhf_quiet_mode_active",
+        house_state_entity_id="sensor.red_queen_house_state",
+        quiet_mode_entity_id="binary_sensor.red_queen_quiet_mode_active",
         voice_blocked_states=("away", "vacation"),
         dashboard_enabled=True,
         log_enabled=True,

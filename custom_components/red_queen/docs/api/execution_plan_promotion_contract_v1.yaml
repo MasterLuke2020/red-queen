@@ -1,5 +1,5 @@
 contract:
-  id: wnhf.execution_plan_promotion
+  id: red_queen.execution_plan_promotion
   version: '1.0'
   implementation: 1.0-stage4.7.3A
 validation_plan:

@@ -1,4 +1,4 @@
-"""Serializable WNHF validation result objects."""
+"""Serializable Red Queen validation result objects."""
 
 from __future__ import annotations
 

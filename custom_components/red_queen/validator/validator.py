@@ -1,4 +1,4 @@
-"""Framework and registry validation for WNHF."""
+"""Framework and registry validation for Red Queen."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from ..domain.cover_state import CoverState
 from .report import ValidationIssue, ValidationReport
 
 
-class WNHFValidator:
+class RedQueenValidator:
     """Validate the loaded house model against Home Assistant."""
 
     def __init__(self, hass: HomeAssistant, engine) -> None:
@@ -478,7 +478,7 @@ class WNHFValidator:
         house: House,
         issues: list[ValidationIssue],
     ) -> None:
-        """Detect entity IDs assigned to multiple WNHF objects."""
+        """Detect entity IDs assigned to multiple Red Queen objects."""
         command_usage: dict[str, list[str]] = defaultdict(list)
         feedback_usage: dict[str, list[str]] = defaultdict(list)
 

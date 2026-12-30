@@ -14,7 +14,7 @@ from .smart_living_logic import parse_scenes
 from .smart_living_automation_logic import parse_automation_rules
 
 EDITOR_VERSION = 1
-EDITOR_STORAGE_KEY = "wnhf.smart_lighting_editor"
+EDITOR_STORAGE_KEY = "red_queen.smart_lighting_editor"
 MAX_SCENES = 80
 MAX_LIGHTS_PER_SCENE = 32
 
@@ -63,7 +63,7 @@ def validate_editor_document(
     if any(len(scene["lights"]) > MAX_LIGHTS_PER_SCENE for scene in scenes.values()):
         raise ValueError("Scene exceeds maximum target count")
     # Every GUI-managed scene must target a source already safely approved by
-    # the current integration runtime. No recursive WNHF/Red Queen proxies.
+    # the current integration runtime. No recursive Red Queen proxies.
     for scene in scenes.values():
         if require_sources and set(scene["lights"]) - approved_sources:
             raise ValueError(

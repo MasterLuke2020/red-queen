@@ -21,8 +21,8 @@ class RedQueenMessageText(TextEntity):
     _attr_native_max = 256
     _attr_name = "Red Queen Nachricht"
     _attr_icon = "mdi:message-text-outline"
-    _attr_unique_id = "wnhf_smart_message_text"
-    _attr_suggested_object_id = "wnhf_message_text"
+    _attr_unique_id = "red_queen_smart_message_text"
+    _attr_suggested_object_id = "red_queen_message_text"
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass

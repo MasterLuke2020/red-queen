@@ -1,4 +1,4 @@
-"""Simple YAML loader for optional WNHF policies."""
+"""Simple YAML loader for optional Red Queen policies."""
 
 from __future__ import annotations
 

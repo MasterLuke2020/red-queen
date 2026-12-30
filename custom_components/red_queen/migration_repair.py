@@ -20,7 +20,7 @@ from .configuration import (
     registry_bundle_sha256,
 )
 from .configuration_diagnostics import async_diagnose_configured_entities
-from .registry import WNHFRegistryError, load_house
+from .registry import RedQueenRegistryError, load_house
 
 
 MIGRATION_REPAIR_PREVIEW_CONTRACT_VERSION = "1.0"
@@ -326,7 +326,7 @@ def _load_raw_preview(registry_dir: Path) -> _RawPreview:
     if all((registry_dir / filename).is_file() for filename in REQUIRED_REGISTRY_FILES):
         try:
             load_house(registry_dir)
-        except (OSError, WNHFRegistryError) as err:
+        except (OSError, RedQueenRegistryError) as err:
             findings.append(_finding("blocker", "registry_validation_error", detail=str(err)))
 
     proposed_managed_files = list(MANAGED_REGISTRY_FILES)

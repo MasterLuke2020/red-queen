@@ -6,8 +6,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-from .base import WNHFProvider
-from .registry import WNHFProviderRegistry
+from .base import RedQueenProvider
+from .registry import RedQueenProviderRegistry
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,7 +28,7 @@ class UnifiedProviderDiagnostics:
 
     def __init__(
         self,
-        registry: WNHFProviderRegistry,
+        registry: RedQueenProviderRegistry,
     ) -> None:
         self._registry = registry
 
@@ -116,7 +116,7 @@ class UnifiedProviderDiagnostics:
 
     def _context_for(
         self,
-        provider: WNHFProvider,
+        provider: RedQueenProvider,
         discovery: dict[str, Any] | None,
         qualification: dict[str, Any] | None,
     ) -> ProviderDiagnosticsContext:
@@ -152,7 +152,7 @@ class UnifiedProviderDiagnostics:
 
     def _provider_snapshot(
         self,
-        provider: WNHFProvider,
+        provider: RedQueenProvider,
         context: ProviderDiagnosticsContext,
     ) -> dict[str, Any]:
         metadata = provider.metadata().as_dict()

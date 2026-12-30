@@ -1,4 +1,4 @@
-"""Simple YAML loader for optional WNHF decisions."""
+"""Simple YAML loader for optional Red Queen decisions."""
 
 from __future__ import annotations
 

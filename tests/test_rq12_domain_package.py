@@ -27,18 +27,17 @@ class DomainPackageTests(unittest.TestCase):
         self.assertEqual(manifest["domain"], PKG.name)
         self.assertEqual(manifest["name"], "Red Queen")
 
-    def test_domain_is_explicit_and_legacy_identity_is_stable(self) -> None:
+    def test_domain_and_active_identity_are_red_queen(self) -> None:
         constants = (PKG / "const.py").read_text(encoding="utf-8")
         self.assertIn('DOMAIN = "red_queen"', constants)
-        # The old registry path stays intentionally stable during the staged
-        # package test; it must be migrated only with a verified data cutover.
-        self.assertIn('REGISTRY_ROOT = ("wnhf", "house", "registry")', constants)
+        # The package must be installed only with the matching offline migration.
+        self.assertIn('REGISTRY_ROOT = ("red_queen", "house", "registry")', constants)
         semantic = (PKG / "smart_lighting_semantic.py").read_text(encoding="utf-8")
         self.assertIn('from .const import DOMAIN', semantic)
         self.assertIn('getattr(entry, "platform", None) != DOMAIN', semantic)
-        self.assertIn('return "wnhf_"', semantic)
+        self.assertIn('return "red_queen_"', semantic)
         runtime = (PKG / "smart_living_runtime.py").read_text(encoding="utf-8")
-        self.assertIn('entry.platform in {"wnhf", DOMAIN}', runtime)
+        self.assertIn('entry.platform == DOMAIN', runtime)
         self.assertIn('eligible_ha_light_sources(', runtime)
 
     def test_service_route_and_test_harness_use_new_domain(self) -> None:
@@ -56,22 +55,22 @@ class DomainPackageTests(unittest.TestCase):
             self.assertNotIn("custom_components.wnhf", source)
             self.assertIn("custom_components.red_queen", source)
 
-    def test_stable_release_metadata_is_consistent(self) -> None:
+    def test_development_release_metadata_is_consistent(self) -> None:
         manifest = json.loads((PKG / "manifest.json").read_text(encoding="utf-8"))
         release = json.loads((PKG / "RELEASE.json").read_text(encoding="utf-8"))
         const = (PKG / "const.py").read_text(encoding="utf-8")
-        self.assertEqual(manifest["version"], "1.2.0")
+        self.assertEqual(manifest["version"], "2.0.0-dev0")
         self.assertEqual(manifest["domain"], "red_queen")
         self.assertEqual(release["version"], manifest["version"])
         self.assertIsNone(release["candidate"])
         self.assertEqual(release["technical_domain"], "red_queen")
         self.assertEqual(release["canonical_execution_service"],
                          "red_queen.execution_execute")
-        self.assertEqual(release["candidate_status"], "stable")
+        self.assertEqual(release["candidate_status"], "not_qualified")
         self.assertEqual(release["home_assistant_service_count"], 74)
-        self.assertIn('VERSION = "1.2.0"', const)
-        self.assertIn('RELEASE_CHANNEL = "stable"', const)
-        self.assertIn('RELEASE_PHASE = "stable"', const)
+        self.assertIn('VERSION = "2.0.0-dev0"', const)
+        self.assertIn('RELEASE_CHANNEL = "development"', const)
+        self.assertIn('RELEASE_PHASE = "namespace_cleanup"', const)
         self.assertIn('RELEASE_CANDIDATE = None', const)
 
     def test_release_profiles_advertise_real_services_and_safe_migration(self) -> None:
@@ -93,20 +92,20 @@ class DomainPackageTests(unittest.TestCase):
                 if key == module_name or key.startswith(module_name + "."):
                     del sys.modules[key]
 
-        self.assertEqual(info["framework"]["version"], "1.2.0")
-        self.assertEqual(info["framework"]["channel"], "stable")
-        self.assertEqual(info["framework"]["phase"], "stable")
+        self.assertEqual(info["framework"]["version"], "2.0.0-dev0")
+        self.assertEqual(info["framework"]["channel"], "development")
+        self.assertEqual(info["framework"]["phase"], "namespace_cleanup")
         self.assertIsNone(info["framework"]["candidate"])
-        self.assertEqual(info["framework"]["phase_name"], "Stable Release")
+        self.assertEqual(info["framework"]["phase_name"], "Namespace Cleanup (development)")
         self.assertTrue(info["compatibility"]["migration_required"])
         self.assertEqual(info["canonical_execution"]["service"], "red_queen.execution_execute")
         self.assertEqual(info["legacy_execution"]["service"], "red_queen.execute")
         self.assertEqual(info["release_policy"]["canonical_execution_entry"],
                          "red_queen.execution_execute")
 
-        self.assertEqual((scope["channel"], scope["phase"]), ("stable", "stable"))
+        self.assertEqual((scope["channel"], scope["phase"]), ("development", "namespace_cleanup"))
         self.assertEqual((api["release_channel"], api["release_phase"]),
-                         ("stable", "stable"))
+                         ("development", "namespace_cleanup"))
         self.assertEqual(api["policy"]["productive_execution_entry"],
                          "red_queen.execution_execute")
         self.assertEqual(api["policy"]["legacy_execution_entry"], "red_queen.execute")
@@ -128,13 +127,13 @@ class DomainPackageTests(unittest.TestCase):
         self.assertTrue(api["classification_summary"]["complete"])
 
         self.assertEqual((upgrade["release_channel"], upgrade["release_phase"]),
-                         ("stable", "stable"))
+                         ("development", "namespace_cleanup"))
         self.assertTrue(upgrade["migration_required"])
         self.assertTrue(upgrade["restart_required_after_install"])
         self.assertEqual(upgrade["configuration"]["custom_configuration_path"],
-                         "/config/wnhf")  # Historical data path must survive.
+                         "/config/red_queen")   # Data path changes in the coordinated migration.
         instructions = " ".join(upgrade["instructions"])
-        self.assertIn("docs/RED_QUEEN_1_2_CUTOVER_CHECKLIST.md", instructions)
+        self.assertIn("PROJECT_STATE.md", instructions)
         self.assertIn("custom_components/red_queen", instructions)
         self.assertIn("stop home assistant", instructions.lower())
         self.assertNotIn("Replace only custom_components/wnhf", instructions)

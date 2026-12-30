@@ -1,4 +1,4 @@
-"""WNHF canonical and legacy execution components."""
+"""Red Queen canonical and legacy execution components."""
 
 from .engine import ExecutionPlanner
 from .model import ExecutionPlan, ExecutionStep, ExecutionStatus

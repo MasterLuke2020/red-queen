@@ -1,4 +1,4 @@
-"""Stable public WNHF execution response."""
+"""Stable public Red Queen execution response."""
 
 from __future__ import annotations
 

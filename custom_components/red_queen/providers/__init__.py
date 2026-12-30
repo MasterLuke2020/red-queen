@@ -1,4 +1,4 @@
-"""Built-in WNHF providers and stable provider contract."""
+"""Built-in Red Queen providers and stable provider contract."""
 
 from .base import (
     ProviderContractError,
@@ -7,7 +7,7 @@ from .base import (
     ProviderLifecycleState,
     ProviderMetadata,
     ProviderRuntimeState,
-    WNHFProvider,
+    RedQueenProvider,
     provider_contract_definition,
     validate_provider_contract,
 )
@@ -30,14 +30,14 @@ __all__ = [
     "DiscoveryIssue",
     "ProviderDiscovery",
     "ProviderResolution",
-    "WNHFProviderRegistry",
+    "RedQueenProviderRegistry",
     "ProviderContractError",
     "ProviderDiagnostic",
     "ProviderKind",
     "ProviderLifecycleState",
     "ProviderMetadata",
     "ProviderRuntimeState",
-    "WNHFProvider",
+    "RedQueenProvider",
     "provider_contract_definition",
     "validate_provider_contract",
     "CoversCapabilityProvider",
@@ -52,7 +52,7 @@ __all__ = [
 
 from .registry import (
     ProviderResolution,
-    WNHFProviderRegistry,
+    RedQueenProviderRegistry,
 )
 
 

@@ -1,4 +1,4 @@
-"""Stable aggregated WNHF system status model."""
+"""Stable aggregated Red Queen system status model."""
 
 from __future__ import annotations
 

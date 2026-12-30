@@ -1,4 +1,4 @@
-"""WNHF semantic capability layer."""
+"""Red Queen semantic capability layer."""
 
 from .base import (
     CapabilityAction,

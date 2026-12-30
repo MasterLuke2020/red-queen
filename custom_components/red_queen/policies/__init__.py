@@ -1,4 +1,4 @@
-"""WNHF Policy Engine."""
+"""Red Queen Policy Engine."""
 
 from .engine import PolicyEvaluator
 from .loader import load_policy_registry

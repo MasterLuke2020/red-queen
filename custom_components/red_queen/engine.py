@@ -1,4 +1,4 @@
-"""Runtime engine for WNHF."""
+"""Runtime engine for Red Queen."""
 
 from __future__ import annotations
 
@@ -116,8 +116,8 @@ from .plant_care import PlantWateringHistoryStore
 from .providers import (
     ProviderDiscovery,
     UnifiedProviderDiagnostics,
-    WNHFProvider,
-    WNHFProviderRegistry,
+    RedQueenProvider,
+    RedQueenProviderRegistry,
     provider_contract_definition,
     validate_provider_contract,
     CoversCapabilityProvider,
@@ -127,7 +127,7 @@ from .providers import (
     SecurityCapabilityProvider,
     ValidatorCapabilityProvider,
 )
-from .validator import ValidationReport, WNHFValidator
+from .validator import ValidationReport, RedQueenValidator
 from .const import (
     CAPABILITY_COVERS,
     CAPABILITY_GARAGE,
@@ -237,7 +237,7 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 
-class WNHFEngine:
+class RedQueenEngine:
     """Red Queen runtime and service implementation."""
 
     def __init__(self, hass: HomeAssistant, registry_dir: Path) -> None:
@@ -249,7 +249,7 @@ class WNHFEngine:
         self.registry_load_ms: float | None = None
         self.performance = PerformanceStore()
         self.validation_report: ValidationReport | None = None
-        self.providers = WNHFProviderRegistry()
+        self.providers = RedQueenProviderRegistry()
         self.semantic_capabilities = CapabilityRegistry()
         register_core_capabilities(self.semantic_capabilities)
         self.capability_resolver = CapabilityResolver(
@@ -278,7 +278,7 @@ class WNHFEngine:
         self.execution_evidence_store = ExecutionEvidenceStore(
             Path(
                 hass.config.path(
-                    "wnhf",
+                    "red_queen",
                     "qualification",
                     "execution_evidence_store.json",
                 )
@@ -287,7 +287,7 @@ class WNHFEngine:
         self.plant_watering_history_store = PlantWateringHistoryStore(
             Path(
                 hass.config.path(
-                    "wnhf",
+                    "red_queen",
                     "plant_care",
                     "watering_history.json",
                 )
@@ -412,7 +412,7 @@ class WNHFEngine:
 
     def register_provider(
         self,
-        provider: WNHFProvider,
+        provider: RedQueenProvider,
         *,
         replace: bool = False,
     ) -> None:
@@ -678,7 +678,7 @@ class WNHFEngine:
         providers: list[dict[str, Any]] = []
 
         for provider in self.providers.providers():
-            if isinstance(provider, WNHFProvider):
+            if isinstance(provider, RedQueenProvider):
                 diagnostic = provider.diagnostics().as_dict()
             else:
                 diagnostic = {
@@ -695,7 +695,7 @@ class WNHFEngine:
                     "contract": {
                         "valid": False,
                         "errors": [
-                            "Provider does not inherit WNHFProvider."
+                            "Provider does not inherit RedQueenProvider."
                         ],
                     },
                     "qualification": None,
@@ -4061,7 +4061,7 @@ class WNHFEngine:
                     light = house.lights.get(light_id)
 
                     if light is None:
-                        reason = f"Unknown WNHF light id: {light_id}"
+                        reason = f"Unknown Red Queen light id: {light_id}"
                     elif not light.controllable:
                         reason = (
                             f"Red Queen light is not safely controllable: {light_id}"
@@ -4312,7 +4312,7 @@ class WNHFEngine:
             for key, child in value.items():
                 child_prefix = f"{prefix}.{key}" if prefix else str(key)
                 result.update(
-                    WNHFEngine._flatten_facts(child, child_prefix)
+                    RedQueenEngine._flatten_facts(child, child_prefix)
                 )
         else:
             result[prefix] = value
@@ -4491,7 +4491,7 @@ class WNHFEngine:
         """Run the full non-destructive framework validation."""
         started = perf_counter()
         house = self._require_house()
-        validator = WNHFValidator(self.hass, self)
+        validator = RedQueenValidator(self.hass, self)
         report = validator.validate(house)
         self.validation_report = report
         self.performance.record(
@@ -4544,7 +4544,7 @@ class WNHFEngine:
         )
 
     def light_snapshots(self) -> list[LightSnapshot]:
-        """Return snapshots for all enabled WNHF lights."""
+        """Return snapshots for all enabled Red Queen lights."""
         return [
             self.light_snapshot(light.object_id)
             for light in self._require_house().enabled_lights
@@ -4906,15 +4906,15 @@ class WNHFEngine:
         ]
 
     def opening_count_open(self) -> int:
-        """Return number of currently open WNHF opening objects."""
+        """Return number of currently open Red Queen opening objects."""
         return len(self.openings_open())
 
     def opening_names_open(self) -> list[str]:
-        """Return names of currently open WNHF opening objects."""
+        """Return names of currently open Red Queen opening objects."""
         return [opening.name for opening in self.openings_open()]
 
     def opening_ids_open(self) -> list[str]:
-        """Return stable IDs of currently open WNHF opening objects."""
+        """Return stable IDs of currently open Red Queen opening objects."""
         return [opening.object_id for opening in self.openings_open()]
 
     def opening_feedback_entities(self) -> set[str]:
@@ -5145,15 +5145,15 @@ class WNHFEngine:
         ]
 
     def lighting_count_on(self) -> int:
-        """Return the number of WNHF light objects currently reporting on."""
+        """Return the number of Red Queen light objects currently reporting on."""
         return len(self.lighting_objects_on())
 
     def lighting_names_on(self) -> list[str]:
-        """Return human-readable names of WNHF light objects reporting on."""
+        """Return human-readable names of Red Queen light objects reporting on."""
         return [light.name for light in self.lighting_objects_on()]
 
     def lighting_ids_on(self) -> list[str]:
-        """Return stable WNHF IDs of light objects currently reporting on."""
+        """Return stable Red Queen IDs of light objects currently reporting on."""
         return [light.object_id for light in self.lighting_objects_on()]
 
     def lighting_feedback_entities(self) -> set[str]:
@@ -5247,7 +5247,7 @@ class WNHFEngine:
         }
 
     def diagnostics_snapshot(self) -> DiagnosticsSnapshot:
-        """Build the current WNHF diagnostics snapshot."""
+        """Build the current Red Queen diagnostics snapshot."""
         house = self.house
         registry_loaded = house is not None
 
@@ -5314,8 +5314,8 @@ class WNHFEngine:
                     "executions_snapshot",
                 ),
                 entities=(
-                    "sensor.wnhf_execution_last_status",
-                    "sensor.wnhf_execution_last_steps",
+                    "sensor.red_queen_execution_last_status",
+                    "sensor.red_queen_execution_last_steps",
                 ),
             ),
             MODULE_DECISIONS: ModuleDiagnostic(
@@ -5329,9 +5329,9 @@ class WNHFEngine:
                     "reload_decisions",
                 ),
                 entities=(
-                    "sensor.wnhf_decisions_loaded",
-                    "sensor.wnhf_decision_last_status",
-                    "sensor.wnhf_decision_last_action",
+                    "sensor.red_queen_decisions_loaded",
+                    "sensor.red_queen_decision_last_status",
+                    "sensor.red_queen_decision_last_action",
                 ),
             ),
             MODULE_POLICIES: ModuleDiagnostic(
@@ -5345,9 +5345,9 @@ class WNHFEngine:
                     "reload_policies",
                 ),
                 entities=(
-                    "sensor.wnhf_policy_mode",
-                    "sensor.wnhf_policies_loaded",
-                    "sensor.wnhf_policy_last_decision",
+                    "sensor.red_queen_policy_mode",
+                    "sensor.red_queen_policies_loaded",
+                    "sensor.red_queen_policy_last_decision",
                 ),
             ),
             MODULE_CONTEXT: ModuleDiagnostic(
@@ -5357,11 +5357,11 @@ class WNHFEngine:
                 objects=4 + len(self.rule_registry.rules),
                 services=("context_snapshot",),
                 entities=(
-                    "sensor.wnhf_context",
-                    "sensor.wnhf_context_message",
-                    "sensor.wnhf_context_confidence",
-                    "sensor.wnhf_activity_score",
-                    "sensor.wnhf_attention_score",
+                    "sensor.red_queen_context",
+                    "sensor.red_queen_context_message",
+                    "sensor.red_queen_context_confidence",
+                    "sensor.red_queen_activity_score",
+                    "sensor.red_queen_attention_score",
                 ),
             ),
             MODULE_RULES: ModuleDiagnostic(
@@ -5383,9 +5383,9 @@ class WNHFEngine:
                     "reload_rules",
                 ),
                 entities=(
-                    "sensor.wnhf_rule_engine_status",
-                    "sensor.wnhf_rules_loaded",
-                    "sensor.wnhf_rules_matched",
+                    "sensor.red_queen_rule_engine_status",
+                    "sensor.red_queen_rules_loaded",
+                    "sensor.red_queen_rules_matched",
                 ),
             ),
             MODULE_CAPABILITIES: ModuleDiagnostic(
@@ -5395,8 +5395,8 @@ class WNHFEngine:
                 objects=len(self.providers.provider_ids()),
                 services=("capabilities_snapshot",),
                 entities=(
-                    "sensor.wnhf_capabilities_status",
-                    "sensor.wnhf_capabilities_supported",
+                    "sensor.red_queen_capabilities_status",
+                    "sensor.red_queen_capabilities_supported",
                 ),
             ),
             MODULE_HOUSE: ModuleDiagnostic(
@@ -5410,10 +5410,10 @@ class WNHFEngine:
                 objects=1,
                 services=("house_snapshot",),
                 entities=(
-                    "binary_sensor.wnhf_house_ready",
-                    "sensor.wnhf_house_status",
-                    "sensor.wnhf_house_message",
-                    "sensor.wnhf_house_activity",
+                    "binary_sensor.red_queen_house_ready",
+                    "sensor.red_queen_house_status",
+                    "sensor.red_queen_house_message",
+                    "sensor.red_queen_house_activity",
                 ),
             ),
             MODULE_CORE: ModuleDiagnostic(
@@ -5441,13 +5441,13 @@ class WNHFEngine:
                     "lighting_object_off",
                 ),
                 entities=(
-                    "binary_sensor.wnhf_lighting_any_on",
-                    "binary_sensor.wnhf_lighting_all_off",
-                    "sensor.wnhf_lighting_count_on",
-                    "sensor.wnhf_lighting_status",
-                    "sensor.wnhf_lighting_message",
+                    "binary_sensor.red_queen_lighting_any_on",
+                    "binary_sensor.red_queen_lighting_all_off",
+                    "sensor.red_queen_lighting_count_on",
+                    "sensor.red_queen_lighting_status",
+                    "sensor.red_queen_lighting_message",
                     *(
-                        f"light.wnhf_{light.object_id.removeprefix('light.').replace('.', '_')}"
+                        f"light.red_queen_{light.object_id.removeprefix('light.').replace('.', '_')}"
                         for light in house.enabled_lights
                         if light.controllable
                     ),
@@ -5460,11 +5460,11 @@ class WNHFEngine:
                 objects=opening_count,
                 services=(),
                 entities=(
-                    "binary_sensor.wnhf_openings_any_open",
-                    "binary_sensor.wnhf_openings_all_closed",
-                    "sensor.wnhf_openings_count_open",
-                    "sensor.wnhf_openings_status",
-                    "sensor.wnhf_openings_message",
+                    "binary_sensor.red_queen_openings_any_open",
+                    "binary_sensor.red_queen_openings_all_closed",
+                    "sensor.red_queen_openings_count_open",
+                    "sensor.red_queen_openings_status",
+                    "sensor.red_queen_openings_message",
                 ),
             ),
             MODULE_SECURITY: ModuleDiagnostic(
@@ -5474,11 +5474,11 @@ class WNHFEngine:
                 objects=opening_count,
                 services=(),
                 entities=(
-                    "binary_sensor.wnhf_security_secure",
-                    "binary_sensor.wnhf_security_alert",
-                    "sensor.wnhf_security_level",
-                    "sensor.wnhf_security_message",
-                    "sensor.wnhf_security_openings",
+                    "binary_sensor.red_queen_security_secure",
+                    "binary_sensor.red_queen_security_alert",
+                    "sensor.red_queen_security_level",
+                    "sensor.red_queen_security_message",
+                    "sensor.red_queen_security_openings",
                 ),
             ),
             MODULE_COVERS: ModuleDiagnostic(
@@ -5488,7 +5488,7 @@ class WNHFEngine:
                 objects=cover_count,
                 services=(),
                 entities=tuple(
-                    f"cover.wnhf_{cover.object_id.removeprefix('cover.').replace('.', '_')}"
+                    f"cover.red_queen_{cover.object_id.removeprefix('cover.').replace('.', '_')}"
                     for cover in house.enabled_covers
                 ) if house is not None else (),
             ),
@@ -5506,9 +5506,9 @@ class WNHFEngine:
                     entity_id
                     for plant in house.enabled_plants
                     for entity_id in (
-                        "sensor.wnhf_plant_care_"
+                        "sensor.red_queen_plant_care_"
                         + plant.object_id.removeprefix("plant.").replace(".", "_"),
-                        "button.wnhf_plant_water_"
+                        "button.red_queen_plant_water_"
                         + plant.object_id.removeprefix("plant.").replace(".", "_"),
                     )
                 ) if house is not None else (),
@@ -5528,10 +5528,10 @@ class WNHFEngine:
                 ),
                 services=("validate_registry",),
                 entities=(
-                    "binary_sensor.wnhf_registry_valid",
-                    "sensor.wnhf_registry_validation_status",
-                    "sensor.wnhf_registry_validation_issues",
-                    "sensor.wnhf_quality_score",
+                    "binary_sensor.red_queen_registry_valid",
+                    "sensor.red_queen_registry_validation_status",
+                    "sensor.red_queen_registry_validation_issues",
+                    "sensor.red_queen_quality_score",
                 ),
             ),
             MODULE_DIAGNOSTICS: ModuleDiagnostic(
@@ -5541,17 +5541,17 @@ class WNHFEngine:
                 objects=0,
                 services=(),
                 entities=(
-                    "binary_sensor.wnhf_framework_healthy",
-                    "sensor.wnhf_framework_version",
-                    "sensor.wnhf_runtime_status",
-                    "sensor.wnhf_health_score",
-                    "sensor.wnhf_registry_status",
-                    "sensor.wnhf_module_status",
-                    "sensor.wnhf_capabilities",
-                    "sensor.wnhf_registry_load_time",
-                    "sensor.wnhf_last_action",
-                    "sensor.wnhf_last_action_time",
-                    "sensor.wnhf_performance_summary",
+                    "binary_sensor.red_queen_framework_healthy",
+                    "sensor.red_queen_framework_version",
+                    "sensor.red_queen_runtime_status",
+                    "sensor.red_queen_health_score",
+                    "sensor.red_queen_registry_status",
+                    "sensor.red_queen_module_status",
+                    "sensor.red_queen_capabilities",
+                    "sensor.red_queen_registry_load_time",
+                    "sensor.red_queen_last_action",
+                    "sensor.red_queen_last_action_time",
+                    "sensor.red_queen_performance_summary",
                 ),
             ),
         }
@@ -5603,7 +5603,7 @@ class WNHFEngine:
         }
 
     def get_object(self, object_id: str) -> dict[str, Any]:
-        """Return one registry object by stable WNHF ID."""
+        """Return one registry object by stable Red Queen ID."""
         house = self._require_house()
         try:
             obj = house.object(object_id)
@@ -5730,11 +5730,11 @@ class WNHFEngine:
         return result
 
     async def async_lighting_room_off(self, room_id: str) -> dict[str, Any]:
-        """Switch off controllable lights in one WNHF room."""
+        """Switch off controllable lights in one Red Queen room."""
         started = perf_counter()
         house = self._require_house()
         if room_id not in house.rooms:
-            raise ValueError(f"Unknown WNHF room id: {room_id}")
+            raise ValueError(f"Unknown Red Queen room id: {room_id}")
 
         switched: list[str] = []
         for light in house.room(room_id).lights:
@@ -5765,12 +5765,12 @@ class WNHFEngine:
         return result
 
     async def async_lighting_object_off(self, light_id: str) -> dict[str, Any]:
-        """Switch off one WNHF light object."""
+        """Switch off one Red Queen light object."""
         started = perf_counter()
         house = self._require_house()
         light = house.lights.get(light_id)
         if light is None:
-            raise ValueError(f"Unknown WNHF light id: {light_id}")
+            raise ValueError(f"Unknown Red Queen light id: {light_id}")
         if not light.controllable:
             raise ValueError(f"Red Queen light is not controllable: {light_id}")
 

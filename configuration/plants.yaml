@@ -1,7 +1,7 @@
 schema_version: "1.0"
 
 # Installation-owned Plant Care registry for the Weidnerhome reference system.
-# Copy to /config/wnhf/house/registry/plants.yaml. Red Queen never invents an
+# Copy to /config/red_queen/house/registry/plants.yaml. Red Queen never invents an
 # initial watering timestamp; every plant remains "unknown" until its first
 # plants.record_watering event is recorded.
 plants:

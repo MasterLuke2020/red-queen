@@ -1,4 +1,4 @@
-"""WNHF light domain object."""
+"""Red Queen light domain object."""
 
 from __future__ import annotations
 

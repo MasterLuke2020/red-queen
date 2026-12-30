@@ -1,4 +1,4 @@
-"""Validate safe 1.1-compatible Home Assistant evening fallback fixtures."""
+"""Validate the renamed Home Assistant evening fallback fixtures."""
 from pathlib import Path
 import unittest
 import yaml
@@ -9,14 +9,14 @@ FILES = (
     ROOT / "ha_native_outdoor_2300.ui.yaml",
 )
 EXPECTED = {
-    "light.wnhf_garage_aussen_up_down",
+    "light.red_queen_garage_aussen_up_down",
     "light.hof_vorplatz_red_queen_strasse_up_down",
-    "light.wnhf_hof_up_down",
+    "light.red_queen_hof_up_down",
 }
 EXCLUDED = {
-    "light.wnhf_strasse_up_down",
-    "light.wnhf_garage_innen",
-    "light.wnhf_hof_wand",
+    "light.red_queen_strasse_up_down",
+    "light.red_queen_garage_innen",
+    "light.red_queen_hof_wand",
 }
 
 

@@ -1,4 +1,4 @@
-"""Canonical WNHF qualification architecture."""
+"""Canonical Red Queen qualification architecture."""
 
 from .execution_evidence import ExecutionEvidence
 from .execution_evidence_store import ExecutionEvidenceStore

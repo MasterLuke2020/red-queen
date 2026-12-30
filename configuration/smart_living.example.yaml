@@ -1,8 +1,8 @@
 # Example only – NOT automatically deployed into production.
-# Optional path after qualified install: /config/wnhf/smart_living.yaml
+# Optional path after qualified install: /config/red_queen/smart_living.yaml
 auto_away: false
 away_entity_id: binary_sensor.datawebstateabwesenheit
-quiet_entity_id: binary_sensor.wnhf_quiet_mode_active
+quiet_entity_id: binary_sensor.red_queen_quiet_mode_active
 discover_dali: true
 rgbw_entity_ids: []
 message_route_id: notification.route.house

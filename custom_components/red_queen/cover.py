@@ -1,4 +1,4 @@
-"""Native Home Assistant cover entities for WNHF."""
+"""Native Home Assistant cover entities for Red Queen."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from .device import room_device_info
 from .domain.cover import Cover
 from .domain.cover_state import CoverState
 from .domain.opening import Opening
-from .engine import WNHFEngine
+from .engine import RedQueenEngine
 from .native_execution import async_execute_canonical
 
 
@@ -29,17 +29,17 @@ async def _async_setup_entities(
     async_add_entities: AddEntitiesCallback,
     discovery_info: dict | None = None,
 ) -> None:
-    """Set up all native WNHF cover entities."""
-    engine: WNHFEngine = hass.data[DOMAIN][DATA_ENGINE]
+    """Set up all native Red Queen cover entities."""
+    engine: RedQueenEngine = hass.data[DOMAIN][DATA_ENGINE]
     house = engine._require_house()
 
     async_add_entities(
         [
-            WNHFCoverEntity(hass, engine, cover)
+            RedQueenCoverEntity(hass, engine, cover)
             for cover in house.enabled_covers
         ]
         + [
-            WNHFGarageDoorEntity(hass, engine, opening)
+            RedQueenGarageDoorEntity(hass, engine, opening)
             for opening in house.enabled_openings
             if opening.garage_door is not None
         ],
@@ -52,7 +52,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up WNHF entities from a config entry."""
+    """Set up Red Queen entities from a config entry."""
     await _async_setup_entities(
         hass,
         {},
@@ -76,8 +76,8 @@ async def async_setup_platform(
     )
 
 
-class WNHFCoverEntity(CoverEntity):
-    """Native Home Assistant adapter for one WNHF cover object."""
+class RedQueenCoverEntity(CoverEntity):
+    """Native Home Assistant adapter for one Red Queen cover object."""
 
     _attr_should_poll = False
     _attr_has_entity_name = False
@@ -89,7 +89,7 @@ class WNHFCoverEntity(CoverEntity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         cover: Cover,
     ) -> None:
         self.hass = hass
@@ -103,8 +103,8 @@ class WNHFCoverEntity(CoverEntity):
         )
 
         self._attr_name = f"Red Queen {cover.name}"
-        self._attr_unique_id = f"wnhf_{object_slug}"
-        self._attr_suggested_object_id = f"wnhf_{object_slug}"
+        self._attr_unique_id = f"red_queen_{object_slug}"
+        self._attr_suggested_object_id = f"red_queen_{object_slug}"
         self._attr_device_info = room_device_info(
             engine,
             cover.room_id,
@@ -227,7 +227,7 @@ class WNHFCoverEntity(CoverEntity):
             self.cover_object.object_id
         )
         return {
-            "wnhf_id": self.cover_object.object_id,
+            "red_queen_id": self.cover_object.object_id,
             "room_id": self.cover_object.room_id,
             "cover_type": self.cover_object.cover_type,
             "normalized_state": snapshot.state.value,
@@ -259,7 +259,7 @@ class WNHFCoverEntity(CoverEntity):
         }
 
 
-class WNHFGarageDoorEntity(CoverEntity):
+class RedQueenGarageDoorEntity(CoverEntity):
     """Native room control for one guarded semantic garage door."""
 
     _attr_should_poll = False
@@ -269,7 +269,7 @@ class WNHFGarageDoorEntity(CoverEntity):
     def __init__(
         self,
         hass: HomeAssistant,
-        engine: WNHFEngine,
+        engine: RedQueenEngine,
         opening: Opening,
     ) -> None:
         self.hass = hass
@@ -278,8 +278,8 @@ class WNHFGarageDoorEntity(CoverEntity):
         self._requested_direction: str | None = None
         slug = opening.object_id.removeprefix("opening.").replace(".", "_")
         self._attr_name = f"Red Queen {opening.name}"
-        self._attr_unique_id = f"wnhf_garage_{slug}"
-        self._attr_suggested_object_id = f"wnhf_garage_{slug}"
+        self._attr_unique_id = f"red_queen_garage_{slug}"
+        self._attr_suggested_object_id = f"red_queen_garage_{slug}"
         self._attr_device_info = room_device_info(engine, opening.room_id)
 
     async def async_added_to_hass(self) -> None:
@@ -411,7 +411,7 @@ class WNHFGarageDoorEntity(CoverEntity):
             self.opening_object.object_id
         )
         return {
-            "wnhf_id": self.opening_object.object_id,
+            "red_queen_id": self.opening_object.object_id,
             "room_id": self.opening_object.room_id,
             "normalized_state": snapshot.state,
             "secure": snapshot.secure,

@@ -1,4 +1,4 @@
-"""Runtime state model for WNHF lights."""
+"""Runtime state model for Red Queen lights."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from .light import Light
 
 @dataclass(frozen=True, slots=True)
 class LightSnapshot:
-    """Immutable runtime snapshot of one WNHF light."""
+    """Immutable runtime snapshot of one Red Queen light."""
 
     light: Light
     is_on: bool

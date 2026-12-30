@@ -1,4 +1,4 @@
-"""Built-in providers backed by existing WNHF engines."""
+"""Built-in providers backed by existing Red Queen engines."""
 
 from __future__ import annotations
 
@@ -11,10 +11,10 @@ from ..executions.capability import (
 )
 from ..executions.pipeline import ExecutionPipeline
 from .execution import ProviderExecutionResult, ProviderExecutionValidationResult
-from .base import ProviderKind, WNHFProvider
+from .base import ProviderKind, RedQueenProvider
 
 
-class _BaseProvider(WNHFProvider):
+class _BaseProvider(RedQueenProvider):
     """Compatibility base implementing provider contract v1.0."""
 
     provider_kind = ProviderKind.CORE

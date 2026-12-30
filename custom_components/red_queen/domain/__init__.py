@@ -1,1 +1,1 @@
-"""Platform-independent WNHF domain model."""
+"""Platform-independent Red Queen domain model."""

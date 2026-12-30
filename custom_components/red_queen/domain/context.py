@@ -1,4 +1,4 @@
-"""Semantic context state derived from WNHF facts and rules."""
+"""Semantic context state derived from Red Queen facts and rules."""
 
 from __future__ import annotations
 

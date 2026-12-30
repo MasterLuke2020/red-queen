@@ -1,4 +1,4 @@
-"""WNHF access and opening domain objects."""
+"""Red Queen access and opening domain objects."""
 
 from __future__ import annotations
 

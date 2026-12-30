@@ -1,5 +1,10 @@
 # Red Queen
 
+> **Namespace cleanup development branch** — version 2.0.0-dev0.
+> Not qualified for installation or release. Read [PROJECT_STATE.md](PROJECT_STATE.md).
+> The stable 1.2.0 installation guidance below describes the **previous release**;
+> it is not valid for this development package.
+
 > **Stable 1.2.0** — production acceptance completed; see [release notes](docs/RELEASE_NOTES_1.2.0.md).
 > **Technical domain in 1.2:** `red_queen`.
 > **BREAKING CHANGE:** Existing `wnhf` installations require a backed-up,

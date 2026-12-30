@@ -15,7 +15,7 @@ from uuid import uuid4
 
 import yaml
 
-from .registry import WNHFRegistryError, load_house
+from .registry import RedQueenRegistryError, load_house
 
 
 CONFIGURATION_API_VERSION = "1.0"
@@ -64,7 +64,7 @@ _MANAGED_HEADER = (
 _MANAGED_OWNER = "red_queen_configurator"
 
 
-class WNHFConfigurationError(Exception):
+class RedQueenConfigurationError(Exception):
     """Raised when a safe configuration operation cannot be completed."""
 
 
@@ -99,10 +99,10 @@ def _read_yaml_document(path: Path) -> dict[str, Any]:
     try:
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, yaml.YAMLError) as err:
-        raise WNHFConfigurationError(f"Could not read {path}: {err}") from err
+        raise RedQueenConfigurationError(f"Could not read {path}: {err}") from err
 
     if not isinstance(raw, dict):
-        raise WNHFConfigurationError(
+        raise RedQueenConfigurationError(
             f"Root element in {path} must be a dictionary"
         )
     return raw
@@ -148,11 +148,11 @@ def _replace_nested_entity_reference(
     """Replace exactly one diagnostic entity path without changing object identity."""
     parts = [part for part in role.split(".") if part]
     if not parts:
-        raise WNHFConfigurationError("Repair role must not be empty.")
+        raise RedQueenConfigurationError("Repair role must not be empty.")
     if not (
         parts[-1] == "entity_id" or parts[-1].endswith("_entity_id")
     ):
-        raise WNHFConfigurationError(
+        raise RedQueenConfigurationError(
             f"Repair role is not an entity reference: {role}"
         )
 
@@ -161,7 +161,7 @@ def _replace_nested_entity_reference(
     for part in parts[:-1]:
         if isinstance(node, dict):
             if part not in node:
-                raise WNHFConfigurationError(
+                raise RedQueenConfigurationError(
                     f"Repair path no longer exists: {role}"
                 )
             node = node[part]
@@ -169,12 +169,12 @@ def _replace_nested_entity_reference(
         if isinstance(node, list) and part.isdigit():
             index = int(part)
             if index >= len(node):
-                raise WNHFConfigurationError(
+                raise RedQueenConfigurationError(
                     f"Repair list path no longer exists: {role}"
                 )
             node = node[index]
             continue
-        raise WNHFConfigurationError(
+        raise RedQueenConfigurationError(
             f"Repair path is not traversable: {role}"
         )
 
@@ -182,7 +182,7 @@ def _replace_nested_entity_reference(
     if isinstance(node, dict):
         current = node.get(final)
         if current != expected_entity_id:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Repair source changed after preview; expected entity reference "
                 "no longer matches."
             )
@@ -192,14 +192,14 @@ def _replace_nested_entity_reference(
     if isinstance(node, list) and final.isdigit():
         index = int(final)
         if index >= len(node) or node[index] != expected_entity_id:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Repair source changed after preview; expected entity reference "
                 "no longer matches."
             )
         node[index] = replacement_entity_id
         return replacement
 
-    raise WNHFConfigurationError(
+    raise RedQueenConfigurationError(
         f"Repair target is not writable: {role}"
     )
 
@@ -244,7 +244,7 @@ class RegistryConfigurationManager:
                         item["error"] = (
                             f"Root key '{root_key}' must contain a list."
                         )
-                except (OSError, WNHFConfigurationError) as err:
+                except (OSError, RedQueenConfigurationError) as err:
                     item["valid_yaml"] = False
                     item["error"] = str(err)
             file_results.append(item)
@@ -254,7 +254,7 @@ class RegistryConfigurationManager:
         if self.manifest_path.is_file():
             try:
                 manifest = _read_yaml_document(self.manifest_path)
-            except WNHFConfigurationError as err:
+            except RedQueenConfigurationError as err:
                 manifest_error = str(err)
 
         any_registry_file = any(
@@ -313,7 +313,7 @@ class RegistryConfigurationManager:
                         },
                     }
                 )
-            except (OSError, WNHFRegistryError) as err:
+            except (OSError, RedQueenRegistryError) as err:
                 validation["error"] = str(err)
 
         return {
@@ -345,7 +345,7 @@ class RegistryConfigurationManager:
         document = _read_yaml_document(path)
         rooms = document.get("rooms")
         if not isinstance(rooms, list):
-            raise WNHFConfigurationError("rooms.yaml has no valid rooms list")
+            raise RedQueenConfigurationError("rooms.yaml has no valid rooms list")
         return [
             {"value": str(item["id"]), "label": str(item["name"])}
             for item in rooms
@@ -359,7 +359,7 @@ class RegistryConfigurationManager:
         """Reject every mutation unless Red Queen owns the registry bundle."""
         snapshot = self.snapshot()
         if not snapshot["managed"]:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "This registry is manually owned and remains read-only. "
                 "Configurator writes are allowed only for a managed installation."
             )
@@ -370,7 +370,7 @@ class RegistryConfigurationManager:
         try:
             return _MANAGED_OBJECT_SPECS[object_type]
         except KeyError as err:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 f"Unsupported managed object type: {object_type}"
             ) from err
 
@@ -383,13 +383,13 @@ class RegistryConfigurationManager:
         filename, root_key = self._object_spec(object_type)
         path = self.registry_dir / filename
         if not path.is_file():
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 f"Managed registry file does not exist: {filename}"
             )
         document = _read_yaml_document(path)
         entries = document.get(root_key)
         if not isinstance(entries, list):
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 f"{filename} has no valid '{root_key}' list."
             )
         return filename, root_key, document, entries
@@ -422,7 +422,7 @@ class RegistryConfigurationManager:
         for item in entries:
             if isinstance(item, dict) and item.get("id") == object_id:
                 return deepcopy(item)
-        raise WNHFConfigurationError(
+        raise RedQueenConfigurationError(
             f"Managed object not found: {object_type}/{object_id}"
         )
 
@@ -437,11 +437,11 @@ class RegistryConfigurationManager:
             object_type
         )
         if not isinstance(replacement, dict):
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Managed object replacement must be a dictionary."
             )
         if replacement.get("id") != object_id:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "A stable semantic object ID cannot be changed during maintenance."
             )
 
@@ -454,7 +454,7 @@ class RegistryConfigurationManager:
             None,
         )
         if index is None:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 f"Managed object not found: {object_type}/{object_id}"
             )
 
@@ -510,21 +510,21 @@ class RegistryConfigurationManager:
         """Repair one explicit configured entity reference transactionally."""
         self._require_managed()
         if self._managed_source_sha256() != expected_source_sha256:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Repair source changed after preview; repair aborted."
             )
         if not replacement_entity_id or "." not in replacement_entity_id:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Replacement entity ID must be a valid Home Assistant entity ID."
             )
         expected_domain = expected_entity_id.partition(".")[0]
         replacement_domain = replacement_entity_id.partition(".")[0]
         if expected_domain and replacement_domain != expected_domain:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Replacement entity domain must match the original reference."
             )
         if replacement_entity_id == expected_entity_id:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Replacement entity must differ from the broken reference."
             )
 
@@ -537,7 +537,7 @@ class RegistryConfigurationManager:
         )
 
         if self._managed_source_sha256() != expected_source_sha256:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Repair source changed after validation; repair aborted."
             )
         result = self.update_object(object_type, object_id, replacement)
@@ -559,11 +559,11 @@ class RegistryConfigurationManager:
         """Repair stored HA area/floor metadata without changing semantic identity."""
         self._require_managed()
         if self._managed_source_sha256() != expected_source_sha256:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Repair source changed after preview; repair aborted."
             )
         if not ha_area_id:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "A Home Assistant area is required for room-link repair."
             )
 
@@ -576,7 +576,7 @@ class RegistryConfigurationManager:
             replacement.pop("ha_floor_id", None)
 
         if self._managed_source_sha256() != expected_source_sha256:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Repair source changed after validation; repair aborted."
             )
         result = self.update_object("rooms", object_id, replacement)
@@ -605,18 +605,18 @@ class RegistryConfigurationManager:
             None,
         )
         if index is None:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 f"Managed object not found: {object_type}/{object_id}"
             )
 
         if object_type == "rooms":
             if len(entries) <= 1:
-                raise WNHFConfigurationError(
+                raise RedQueenConfigurationError(
                     "At least one managed room must remain configured."
                 )
             dependents = self._room_dependents(object_id)
             if dependents:
-                raise WNHFConfigurationError(
+                raise RedQueenConfigurationError(
                     "Room is still referenced and cannot be deleted: "
                     f"{object_id} <- {', '.join(dependents)}"
                 )
@@ -669,24 +669,24 @@ class RegistryConfigurationManager:
         """Create a complete empty managed bundle for a new installation."""
         snapshot = self.snapshot()
         if snapshot["mode"] != CONFIGURATOR_MODE_UNINITIALIZED:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Registry files already exist. Existing manual registries are "
                 "never overwritten by the configurator."
             )
         if not building_id or not building_id.startswith("house"):
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Building ID must be a stable semantic ID beginning with 'house'."
             )
         if not building_name.strip():
-            raise WNHFConfigurationError("Building name must not be empty.")
+            raise RedQueenConfigurationError("Building name must not be empty.")
         if not rooms:
-            raise WNHFConfigurationError("Select at least one Home Assistant area.")
+            raise RedQueenConfigurationError("Select at least one Home Assistant area.")
 
         room_ids = [item.get("id") for item in rooms]
         if any(not isinstance(value, str) or not value for value in room_ids):
-            raise WNHFConfigurationError("Every generated room requires an ID.")
+            raise RedQueenConfigurationError("Every generated room requires an ID.")
         if len(room_ids) != len(set(room_ids)):
-            raise WNHFConfigurationError("Generated semantic room IDs are not unique.")
+            raise RedQueenConfigurationError("Generated semantic room IDs are not unique.")
 
         documents: dict[str, dict[str, Any]] = {
             "rooms.yaml": {
@@ -727,19 +727,19 @@ class RegistryConfigurationManager:
     ) -> ConfigurationApplyResult:
         snapshot = self.snapshot()
         if snapshot["mode"] != CONFIGURATOR_MODE_MANUAL:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Manual registry adoption requires registry mode 'manual'."
             )
         if self.manifest_path.is_file():
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Manual registry has an existing configurator ownership marker; refusing to overwrite it."
             )
         if not snapshot["validation"].get("valid"):
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Manual registry is not valid and cannot be adopted."
             )
         if not expected_source_sha256:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Expected manual source SHA-256 is required."
             )
 
@@ -749,7 +749,7 @@ class RegistryConfigurationManager:
             if (self.registry_dir / filename).is_file()
         ]
         if registry_bundle_sha256(self.registry_dir, source_files) != expected_source_sha256:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Manual registry source changed after preview; migration aborted."
             )
 
@@ -761,14 +761,14 @@ class RegistryConfigurationManager:
             elif filename == "plants.yaml":
                 documents[filename] = {"plants": []}
             else:
-                raise WNHFConfigurationError(
+                raise RedQueenConfigurationError(
                     f"Manual registry is missing required file: {filename}"
                 )
 
         validation = self._validate_documents(documents)
 
         if registry_bundle_sha256(self.registry_dir, source_files) != expected_source_sha256:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Manual registry source changed after validation; migration aborted."
             )
 
@@ -789,7 +789,7 @@ class RegistryConfigurationManager:
         changed = {**documents, CONFIGURATOR_MANIFEST_FILE: manifest}
         backup = self._write_transaction(changed, managed=True)
         if backup is None:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "Manual registry migration did not produce the mandatory backup."
             )
 
@@ -855,27 +855,27 @@ class RegistryConfigurationManager:
     ) -> ConfigurationApplyResult:
         snapshot = self.snapshot()
         if not snapshot["managed"]:
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 "This registry is manually owned and remains read-only. "
                 "Configurator writes are allowed only for a managed installation."
             )
 
         object_id = entry.get("id")
         if not isinstance(object_id, str) or not object_id:
-            raise WNHFConfigurationError("A stable semantic object ID is required.")
+            raise RedQueenConfigurationError("A stable semantic object ID is required.")
 
         path = self.registry_dir / filename
         document = _read_yaml_document(path)
         entries = document.get(root_key)
         if not isinstance(entries, list):
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 f"{filename} has no valid '{root_key}' list."
             )
         if any(
             isinstance(item, dict) and item.get("id") == object_id
             for item in entries
         ):
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 f"Semantic object ID already exists: {object_id}"
             )
 
@@ -913,7 +913,7 @@ class RegistryConfigurationManager:
                 if document is None:
                     source = self.registry_dir / filename
                     if not source.is_file():
-                        raise WNHFConfigurationError(
+                        raise RedQueenConfigurationError(
                             f"Missing required candidate file: {filename}"
                         )
                     document = _read_yaml_document(source)
@@ -933,8 +933,8 @@ class RegistryConfigurationManager:
 
             try:
                 house, warnings = load_house(candidate_dir)
-            except WNHFRegistryError as err:
-                raise WNHFConfigurationError(
+            except RedQueenRegistryError as err:
+                raise RedQueenConfigurationError(
                     f"Candidate registry validation failed: {err}"
                 ) from err
 
@@ -976,7 +976,7 @@ class RegistryConfigurationManager:
         except OSError as err:
             if backup_dir is not None:
                 shutil.rmtree(backup_dir, ignore_errors=True)
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 f"Configuration backup failed; no files were changed: {err}"
             ) from err
 
@@ -1008,7 +1008,7 @@ class RegistryConfigurationManager:
                     shutil.copy2(backup, target)
                 else:
                     target.unlink(missing_ok=True)
-            raise WNHFConfigurationError(
+            raise RedQueenConfigurationError(
                 f"Configuration transaction failed and was rolled back: {err}"
             ) from err
 

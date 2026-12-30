@@ -22,8 +22,8 @@ class RedQueenHouseModeSelect(SelectEntity):
     _attr_icon = "mdi:home-switch"
     _attr_options = ["home", "away", "vacation"]
     _attr_name = "Red Queen Hausmodus"
-    _attr_unique_id = "wnhf_smart_living_house_mode"
-    _attr_suggested_object_id = "wnhf_house_mode"
+    _attr_unique_id = "red_queen_smart_living_house_mode"
+    _attr_suggested_object_id = "red_queen_house_mode"
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
@@ -99,8 +99,8 @@ class RedQueenMessageSelect(SelectEntity):
             "Red Queen Nachrichtenkanal" if kind == "profile"
             else "Red Queen Nachrichtenpriorität"
         )
-        self._attr_unique_id = f"wnhf_smart_message_{kind}"
-        self._attr_suggested_object_id = f"wnhf_message_{kind}"
+        self._attr_unique_id = f"red_queen_smart_message_{kind}"
+        self._attr_suggested_object_id = f"red_queen_message_{kind}"
         self._attr_device_info = module_device_info(
             "smart_living", "Red Queen Smart Living",
         )
@@ -132,8 +132,8 @@ class RedQueenSceneSelect(SelectEntity):
     _attr_has_entity_name = False
     _attr_name = "Red Queen Lichtszene"
     _attr_icon = "mdi:palette-swatch"
-    _attr_unique_id = "wnhf_smart_scene"
-    _attr_suggested_object_id = "wnhf_scene"
+    _attr_unique_id = "red_queen_smart_scene"
+    _attr_suggested_object_id = "red_queen_scene"
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass

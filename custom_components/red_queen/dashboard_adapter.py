@@ -44,7 +44,7 @@ _LOGGER = logging.getLogger(__name__)
 
 DASHBOARD_ADAPTER_CONTRACT_VERSION = "1.0"
 DASHBOARD_MANIFEST_STORAGE_VERSION = 1
-DASHBOARD_MANIFEST_STORAGE_KEY = "wnhf.dashboard"
+DASHBOARD_MANIFEST_STORAGE_KEY = "red_queen.dashboard"
 DASHBOARD_OWNER = "red_queen_dashboard_generator"
 DASHBOARD_RUNTIME_KEY = "dashboard_adapter"
 DEFAULT_DASHBOARD_ID = "red-queen"

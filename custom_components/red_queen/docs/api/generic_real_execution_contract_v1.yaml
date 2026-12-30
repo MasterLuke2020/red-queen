@@ -1,8 +1,8 @@
 contract:
-  id: wnhf.generic_real_execution
+  id: red_queen.generic_real_execution
   api_version: '1.0'
   execution_contract: 2.3-rc11
-canonical_service: wnhf.execution_execute
+canonical_service: red_queen.execution_execute
 enabled_actions:
 - lighting.turn_on
 - lighting.turn_off

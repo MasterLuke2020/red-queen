@@ -94,7 +94,7 @@ def _trigger_from_editor(pending: dict[str, Any],
 
 
 class SmartLightingOptionsMixin:
-    """Injected into the existing WNHFOptionsFlow, no second options flow."""
+    """Injected into the existing RedQueenOptionsFlow, no second options flow."""
 
     def _sl_runtime(self):
         return self.hass.data[DOMAIN][DATA_SMART_LIVING]

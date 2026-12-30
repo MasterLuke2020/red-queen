@@ -195,18 +195,18 @@ class SmartLightingEditorTests(unittest.TestCase):
             if line.startswith("      light.")
         }
         self.assertEqual(targets, {
-            "light.wnhf_garage_aussen_up_down",
+            "light.red_queen_garage_aussen_up_down",
             "light.hof_vorplatz_red_queen_strasse_up_down",
-            "light.wnhf_hof_up_down",
+            "light.red_queen_hof_up_down",
         })
-        self.assertNotIn("light.wnhf_hof_wand", targets)
-        self.assertNotIn("light.wnhf_vorplatz_wand", targets)
+        self.assertNotIn("light.red_queen_hof_wand", targets)
+        self.assertNotIn("light.red_queen_vorplatz_wand", targets)
         self.assertEqual(sample.count("enabled: false"), 2)
 
     def test_gui_is_integrated_without_startup_physical_calls(self):
         cfg = (ROOT / "config_flow.py").read_text(encoding="utf-8")
         self.assertIn(
-            "class WNHFOptionsFlow(SmartLightingOptionsMixin,",
+            "class RedQueenOptionsFlow(SmartLightingOptionsMixin,",
             cfg,
         )
         self.assertIn('"smart_lighting",', cfg)

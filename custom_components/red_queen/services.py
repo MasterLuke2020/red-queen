@@ -1,4 +1,4 @@
-"""Service registration for WNHF."""
+"""Service registration for Red Queen."""
 
 from __future__ import annotations
 
@@ -152,7 +152,7 @@ from .const import (
     DEFAULT_QUEUE_TIMEOUT_SECONDS,
     MAX_QUEUE_TIMEOUT_SECONDS,
 )
-from .engine import WNHFEngine
+from .engine import RedQueenEngine
 from .smart_living_runtime import DATA_SMART_LIVING
 from .configuration import RegistryConfigurationManager
 from .executions import AccessResultCatalog
@@ -161,9 +161,9 @@ _LOGGER = logging.getLogger(__name__)
 
 
 def async_unregister_services(hass: HomeAssistant) -> tuple[str, ...]:
-    """Remove all currently registered WNHF services.
+    """Remove all currently registered Red Queen services.
 
-    WNHF owns the complete Home Assistant service domain ``wnhf``.  Discovering
+    Red Queen owns the complete Home Assistant service domain ``red_queen``.  Discovering
     the active service names at unload time deliberately avoids a second,
     manually maintained service list that could drift when services are added
     or removed in future work packages.
@@ -247,9 +247,9 @@ ACCESS_OBJECT_EXECUTE_SCHEMA = vol.Schema(
 
 
 async def async_register_services(
-    hass: HomeAssistant, engine: WNHFEngine
+    hass: HomeAssistant, engine: RedQueenEngine
 ) -> None:
-    """Register WNHF service actions."""
+    """Register Red Queen service actions."""
 
     async def handle_house_mode_snapshot(call: ServiceCall) -> dict:
         return hass.data[DOMAIN][DATA_SMART_LIVING].snapshot()
@@ -290,7 +290,7 @@ async def async_register_services(
         # Preserve the original semantic Red Queen / WAGO lighting workflow.
         result = await engine.async_lighting_all_off()
         # Smart Living DALI entities are native asyncua lights, not semantic
-        # WNHF Light objects. Include them in the SAME existing all-off service
+        # Red Queen Light objects. Include them in the SAME existing all-off service
         # so the dashboard and other callers switch off all configured lights.
         runtime = hass.data.get(DOMAIN, {}).get(DATA_SMART_LIVING)
         if runtime is not None:

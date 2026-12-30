@@ -6,11 +6,11 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from ..const import SIGNAL_PLANTS_UPDATED
 from ..domain.capability import CapabilitySnapshot, CapabilityState
-from .base import ProviderKind, WNHFProvider
+from .base import ProviderKind, RedQueenProvider
 from .execution import ProviderExecutionResult, ProviderExecutionValidationResult
 
 
-class PlantsCapabilityProvider(WNHFProvider):
+class PlantsCapabilityProvider(RedQueenProvider):
     """Persist human-confirmed watering events without hardware claims."""
 
     provider_kind = ProviderKind.CORE
@@ -75,7 +75,7 @@ class PlantsCapabilityProvider(WNHFProvider):
             "healthy": True,
             "strategy": "persistent_verified_state_event",
             "command": {
-                "domain": "wnhf",
+                "domain": "red_queen",
                 "operation": "record_watering",
                 "storage": "plant_care/watering_history.json",
             },

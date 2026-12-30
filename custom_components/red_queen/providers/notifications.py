@@ -24,14 +24,14 @@ from ..domain.notification import (
     NotificationTarget,
     load_notification_registry,
 )
-from .base import ProviderKind, WNHFProvider
+from .base import ProviderKind, RedQueenProvider
 from .execution import ProviderExecutionResult, ProviderExecutionValidationResult
 
 
 _LOGGER = logging.getLogger(__name__)
 
 
-class NotificationCapabilityProvider(WNHFProvider):
+class NotificationCapabilityProvider(RedQueenProvider):
     """Provider-neutral native notification and announcement runtime."""
 
     provider_name = "NotificationCapabilityProvider"
@@ -1273,6 +1273,6 @@ class NotificationCapabilityProvider(WNHFProvider):
 
     @staticmethod
     def _notification_id(source: str, category: str) -> str:
-        raw = f"wnhf_notify_{source}_{category}".lower()
+        raw = f"red_queen_notify_{source}_{category}".lower()
         normalized = re.sub(r"[^a-z0-9_]+", "_", raw).strip("_")
-        return normalized or "wnhf_notify_general"
+        return normalized or "red_queen_notify_general"

@@ -1,4 +1,4 @@
-"""Home Assistant-safe asynchronous file helpers for WNHF."""
+"""Home Assistant-safe asynchronous file helpers for Red Queen."""
 
 from __future__ import annotations
 

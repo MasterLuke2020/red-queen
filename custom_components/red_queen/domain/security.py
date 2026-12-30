@@ -1,4 +1,4 @@
-"""Platform-independent WNHF security domain model."""
+"""Platform-independent Red Queen security domain model."""
 
 from __future__ import annotations
 

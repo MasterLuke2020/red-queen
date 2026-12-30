@@ -1,4 +1,4 @@
-"""Stable provider contract for modular WNHF providers."""
+"""Stable provider contract for modular Red Queen providers."""
 
 from __future__ import annotations
 
@@ -128,8 +128,8 @@ class ProviderDiagnostic:
         }
 
 
-class WNHFProvider(ABC):
-    """Stable base contract for every future WNHF provider.
+class RedQueenProvider(ABC):
+    """Stable base contract for every future Red Queen provider.
 
     WP-4.5.1 introduces the contract only. Discovery and registry selection
     are intentionally implemented in later Work Packages.
@@ -297,7 +297,7 @@ class WNHFProvider(ABC):
 
 
 def validate_provider_contract(
-    provider: WNHFProvider,
+    provider: RedQueenProvider,
 ) -> tuple[str, ...]:
     """Validate one provider against contract v1.0."""
     errors: list[str] = []
@@ -362,8 +362,8 @@ def validate_provider_contract(
 def provider_contract_definition() -> dict[str, Any]:
     """Return the public provider contract definition."""
     return {
-        "contract_id": "wnhf.provider",
-        "contract_version": WNHFProvider.CONTRACT_VERSION,
+        "contract_id": "red_queen.provider",
+        "contract_version": RedQueenProvider.CONTRACT_VERSION,
         "status": "stable",
         "required_identity": [
             "provider_id",

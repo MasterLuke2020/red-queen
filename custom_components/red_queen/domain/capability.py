@@ -1,4 +1,4 @@
-"""Capability and provider abstractions for WNHF."""
+"""Capability and provider abstractions for Red Queen."""
 
 from __future__ import annotations
 

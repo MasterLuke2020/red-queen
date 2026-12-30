@@ -1,4 +1,4 @@
-"""WNHF Decision Engine."""
+"""Red Queen Decision Engine."""
 
 from .engine import DecisionEvaluator
 from .loader import load_decision_registry

@@ -17,7 +17,7 @@ BRIGHTNESS_MODES = COLOR_MODES - {"onoff"}
 RGB_MODES = frozenset({"rgb", "rgbw", "rgbww", "hs", "xy"})
 RGBW_MODES = frozenset({"rgbw", "rgbww"})
 # Such sources may proxy to Red Queen or fan out to multiple physical lights.
-PROXY_PLATFORMS = frozenset({"red_queen", "wnhf", "template", "group"})
+PROXY_PLATFORMS = frozenset({"red_queen", "template", "group"})
 
 
 def supported_modes(attributes: Any) -> set[str]:

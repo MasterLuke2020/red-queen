@@ -54,7 +54,7 @@ class SmartLivingContractTests(unittest.TestCase):
             node.name for node in tree.body
             if isinstance(node, ast.ClassDef)
         }
-        self.assertNotIn("WNHFSmartRGBWLight", names)
+        self.assertNotIn("RedQueenSmartRGBWLight", names)
         binding = (ROOT / "dashboard_binding.py").read_text(encoding="utf-8")
         self.assertIn("entry.entity_id in allowed_sources", binding)
         self.assertIn("entry.platform != DOMAIN", binding)

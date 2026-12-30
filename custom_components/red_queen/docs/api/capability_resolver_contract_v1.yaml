@@ -1,5 +1,5 @@
 contract:
-  id: wnhf.capability_resolver
+  id: red_queen.capability_resolver
   version: '1.0'
   implementation: 1.0-stage4.6.2
 states:

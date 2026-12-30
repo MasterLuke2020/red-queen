@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from ..providers.registry import WNHFProviderRegistry
+from ..providers.registry import RedQueenProviderRegistry
 from .execution_evidence_store import ExecutionEvidenceStore
 
 
@@ -24,7 +24,7 @@ class ProviderQualificationService:
 
     def __init__(
         self,
-        provider_registry: WNHFProviderRegistry,
+        provider_registry: RedQueenProviderRegistry,
         evidence_store: ExecutionEvidenceStore,
         *,
         legacy_store_path: str,

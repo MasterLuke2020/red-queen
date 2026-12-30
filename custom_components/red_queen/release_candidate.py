@@ -169,7 +169,7 @@ class ReleaseProfile:
                 "phase_name": (
                     "Stable Release"
                     if cls.PHASE == "stable"
-                    else f"Release Candidate {cls.CANDIDATE}"
+                    else ("Namespace Cleanup (development)" if cls.CANDIDATE is None else f"Release Candidate {cls.CANDIDATE}")
                 ),
                 "candidate": cls.CANDIDATE,
                 "candidate_assigned": cls.CANDIDATE is not None,
@@ -295,7 +295,7 @@ class ReleaseProfile:
                 "decisions_preserved": True,
                 "policies_preserved": True,
                 "qualification_evidence_preserved": True,
-                "custom_configuration_path": "/config/wnhf",
+                "custom_configuration_path": "/config/red_queen",
             },
             "minimum_schema_versions": {
                 "registry": MINIMUM_REGISTRY_SCHEMA_VERSION,
@@ -303,16 +303,15 @@ class ReleaseProfile:
                 "policies": MINIMUM_POLICY_SCHEMA_VERSION,
             },
             "instructions": [
-                "Do not update in place: wnhf to red_queen is a breaking domain migration.",
-                "Use docs/RED_QUEEN_1_2_CUTOVER_CHECKLIST.md in an operator-approved maintenance window.",
-                "Create and restore-test a consistent offline backup, including complete 1.1.0 rollback.",
-                "Stop Home Assistant before changing packages, configuration or .storage.",
-                "Offline-migrate the wnhf config entry and entity/device registry domain identifiers to red_queen.",
-                "Migrate active YAML and Lovelace service references to red_queen.*.",
-                "Install only custom_components/red_queen; never load wnhf and red_queen packages together.",
-                "Preserve /config/wnhf data, historical wnhf Store keys and entity/unique IDs.",
-                "Start Home Assistant; verify red_queen services, dashboards, registry identities and other integrations.",
-                "If any gate fails, stop Home Assistant and restore the coherent 1.1.0 backup.",
+                "Development package: do not install or publish before the namespace migration is qualified.",
+                "Use PROJECT_STATE.md and the namespace migration contract in an operator-approved maintenance window.",
+                "Create and restore-test a consistent cold backup including the Recorder database and the exact installed 1.2.0 package.",
+                "Stop Home Assistant before changing packages, configuration or persistent storage.",
+                "Migrate entity IDs, unique IDs, references, data directory and Store keys as one validated transaction.",
+                "Keep config-entry, entity-registry and device-registry record identities, hardware bindings and semantic object IDs.",
+                "Install only custom_components/red_queen; do not use an automatic in-place marketplace update.",
+                "Verify that history, services, interlocks, dashboards and registry identities are preserved.",
+                "If any gate fails, stop Home Assistant and restore the coherent 1.2.0 backup.",
             ],
         }
 

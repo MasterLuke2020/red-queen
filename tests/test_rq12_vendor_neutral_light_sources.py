@@ -32,7 +32,7 @@ class VendorNeutralSourceTests(unittest.TestCase):
             entity("light.zigbee_strip", "mqtt"),
             entity("light.wled_strip", "wled"),
             entity("light.hof_wohn", "red_queen"),
-            entity("light.old_proxy", "wnhf"),
+            entity("light.old_proxy", "red_queen"),
             entity("light.template_proxy", "template"),
             entity("light.living_group", "group"),
             entity("light.shelly_relay", "shelly"),

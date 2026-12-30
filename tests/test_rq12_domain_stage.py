@@ -102,6 +102,12 @@ class StageTests(unittest.TestCase):
         self.assertFalse(any(p.name.startswith(".rq12-staging-")
                              for p in self.root.iterdir()))
 
+    def test_historical_tool_rejects_namespace_candidate(self):
+        store(self.new_package / "manifest.json", {"domain": "red_queen", "version": "2.0.0-dev0"})
+        with self.assertRaises(tool.StageError):
+            tool.stage(self.source, self.target, self.new_package)
+        self.assertFalse(self.target.exists())
+
     def test_abort_on_duplicate_root_without_stage(self):
         path = self.source / "configuration.yaml"
         path.write_text("wnhf: {}\nred_queen: {}\n")
