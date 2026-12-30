@@ -2,7 +2,7 @@
 
 **Stand:** 2026-12-30
 **Arbeitsbranch:** `namespace-cleanup` (nicht produktiv, nicht veröffentlichen)
-**Meilenstein:** NC3B – reale Migrationsvorschau erhalten; Offline-Staging und freigabepflichtiger Cutover-Runner synthetisch qualifiziert. Letzter lokaler Script-Eintrag durch Betreiber-Screenshot als unavailable/restored bestätigt; explizite Installationsfreigabe ausständig. NC2A Quellcode-Entwurf 2.0.0-dev0 unveröffentlicht.
+**Meilenstein:** NC3B – reale Migrationsvorschau erhalten; Offline-Staging und freigabepflichtiger Cutover-Runner synthetisch qualifiziert. Letzter lokaler Script-Eintrag durch Betreiber-Screenshot als unavailable/restored bestätigt; explizite produktive Namespace-Cutover-Freigabe erteilt; Host-Ausführung noch nicht nachgewiesen. NC2A Quellcode-Entwurf 2.0.0-dev0 unveröffentlicht.
 **Veröffentlichter Ausgangsstand:** Red Queen 1.2.0, Git-Commit
 `bac67c3f2d8650e04236cb0ee596eedd870059e3` (main zum Startzeitpunkt).
 Der für den produktiven Cutover qualifizierte Integrationsinhalt stammt aus
@@ -313,8 +313,11 @@ in diesem Red-Queen-Meilenstein.
 1. Script-Status geprüft: Betreiber-Screenshot bestätigt `unavailable` und
    `restored: true`. Nur genau den gemeldeten Registry-Eintrag als stale
    anerkennen; Identität und Verlauf bleiben erhalten. Keine Löschung.
-2. Explizite Freigabe zur produktiven Namespace-Migration einholen.
-   Vorliegende ältere 1.2.0-Freigabe gilt nicht für diesen Cutover.
+2. **Freigabe erteilt (2026-12-30):** Der Betreiber hat die konkrete
+   Freigabeanforderung für die produktive Namespace-Migration bestätigt.
+   Sie gilt ausschließlich für diesen geplanten Cutover mit den unten
+   genannten Scope-Grenzen, nicht für eine öffentliche Veröffentlichung.
+   Ausführung auf dem Host und praktische Abnahme stehen noch aus.
 3. Verifizierten aktuellen Branch-Commit in separatem sauberem Checkout
    materialisieren. Review vor sudo-Ausführung. Bei bestätigtem Stale
    den konkreten Entity-ID-Parameter ergänzen. Runner beabsichtigte
@@ -336,8 +339,8 @@ in diesem Red-Queen-Meilenstein.
 |---|---|---|
 | NC1 | Quell- und Site-Inventur, exakte Besitz-/Kollisionsanalyse, private Referenzen geprüft | Host-Inventur und lokale Fremdklassifikation erfolgt |
 | NC2 | Bereinigter Integrationskandidat inkl. neuer Unique-IDs, Events, Attribute, Contract-IDs, Pfade, Stores, Beispiele und aktive Doku; aktualisierte vollständige Tests | Entwurf 2.0.0-dev0; 125 Tests PASS; keine Laufzeitabnahme |
-| NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus nur bei Bedarf; kein PLC-Code verändert | NC3B Runner bereit, 145 Unit-Tests; Stale-Script bestätigt, Installationsfreigabe offen |
-| NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | offen |
+| NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus nur bei Bedarf; kein PLC-Code verändert | NC3B Runner bereit, 145 Unit-Tests; Stale-Script bestätigt, Cutover freigegeben; Host-Ausführung offen |
+| NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | Betreiberfreigabe erteilt; Ausführung und Abnahme offen |
 | NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | offen |
 
 ### Migrationsvertrag
