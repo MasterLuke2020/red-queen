@@ -2,7 +2,7 @@
 
 **Stand:** 2026-12-30
 **Arbeitsbranch:** `namespace-cleanup` (nicht produktiv, nicht veröffentlichen)
-**Meilenstein:** NC3B – reale Migrationsvorschau erhalten; Offline-Staging und freigabepflichtiger Cutover-Runner synthetisch qualifiziert. Ein ungeklärter lokaler Script-Eintrag, Operatorbestätigung und explizite Installationsfreigabe ausständig. NC2A Quellcode-Entwurf 2.0.0-dev0 unveröffentlicht.
+**Meilenstein:** NC3B – reale Migrationsvorschau erhalten; Offline-Staging und freigabepflichtiger Cutover-Runner synthetisch qualifiziert. Letzter lokaler Script-Eintrag durch Betreiber-Screenshot als unavailable/restored bestätigt; explizite Installationsfreigabe ausständig. NC2A Quellcode-Entwurf 2.0.0-dev0 unveröffentlicht.
 **Veröffentlichter Ausgangsstand:** Red Queen 1.2.0, Git-Commit
 `bac67c3f2d8650e04236cb0ee596eedd870059e3` (main zum Startzeitpunkt).
 Der für den produktiven Cutover qualifizierte Integrationsinhalt stammt aus
@@ -234,14 +234,15 @@ Keine weiteren Planblocker gemeldet. Die zuvor fehlende Input-Datetime-
 Definition wurde über den lokalen Helper-Store nachgewiesen. Ein lokales
 historisches All-Off-Script hat weiterhin keine Definitionsfundstelle.
 Exakte Entity-ID ist im privaten Host-Plan sichtbar; nicht in öffentliche
-Konfiguration übernehmen. Betreiber muss prüfen, ob diese Script-Entität
-in HA derzeit aktiv, unavailable oder nicht vorhanden ist; nicht auslösen.
-Ist sie wirklich verwaist, vorhandene Registry-Zeile **umbenennen und
-beibehalten** (kein Löschen, kein neu erzeugtes Script). Nur nach
-ausdrücklicher Bestätigung genau diese Entity-ID mit
-`--acknowledge-stale ENTITY_ID` angeben. Bei aktivem Script muss die
-generierende Definition zuerst identifiziert werden. Keine generelle
-Ausnahme für unbekannte Unique-IDs.
+Konfiguration übernehmen. Der vom Betreiber am 2026-12-30 vorgelegte
+Screenshot aus HA-Entwicklerwerkzeuge → Zustände bestätigt `unavailable`
+und `restored: true`, ohne Gerätezuordnung. Zusammen mit fehlender
+Definitionsfundstelle ist der historische Eintrag als stale klassifiziert.
+Vorhandene Registry-Zeile **umbenennen und beibehalten** (kein Löschen,
+kein neu erzeugtes Script). Nur genau die im privaten Plan/Screenshot
+bestätigte Entity-ID mit `--acknowledge-stale ENTITY_ID` angeben. Keine
+generelle Ausnahme für unbekannte Unique-IDs. Keine produktive Freigabe
+oder Ausführung aus dem Screenshot ableiten.
 
 Die Vorschau enthielt fälschlich drei historische .storage-Sicherungsdateien
 (core.device_registry mit datiertem migration_backup-Suffix, entity_registry
@@ -309,11 +310,9 @@ in diesem Red-Queen-Meilenstein.
 
 ## Nächster Schritt – Betreiberentscheidung / Cutover-Gate
 
-1. Ungeklärten Script-Status im produktiven HA ansehen (Entwicklerwerkzeuge →
-   Zustände), nicht auslösen. Wenn verwaist/unavailable und Betreiber
-   bestätigt, nur genau den gemeldeten Registry-Eintrag als stale
-   anerkennen; Identität und Verlauf bleiben erhalten. Bei aktivem Script
-   Quellnachweis klären, kein Cutover.
+1. Script-Status geprüft: Betreiber-Screenshot bestätigt `unavailable` und
+   `restored: true`. Nur genau den gemeldeten Registry-Eintrag als stale
+   anerkennen; Identität und Verlauf bleiben erhalten. Keine Löschung.
 2. Explizite Freigabe zur produktiven Namespace-Migration einholen.
    Vorliegende ältere 1.2.0-Freigabe gilt nicht für diesen Cutover.
 3. Verifizierten aktuellen Branch-Commit in separatem sauberem Checkout
@@ -337,7 +336,7 @@ in diesem Red-Queen-Meilenstein.
 |---|---|---|
 | NC1 | Quell- und Site-Inventur, exakte Besitz-/Kollisionsanalyse, private Referenzen geprüft | Host-Inventur und lokale Fremdklassifikation erfolgt |
 | NC2 | Bereinigter Integrationskandidat inkl. neuer Unique-IDs, Events, Attribute, Contract-IDs, Pfade, Stores, Beispiele und aktive Doku; aktualisierte vollständige Tests | Entwurf 2.0.0-dev0; 125 Tests PASS; keine Laufzeitabnahme |
-| NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus nur bei Bedarf; kein PLC-Code verändert | NC3B Runner bereit, 145 Unit-Tests; Stale-Script- und Installationsfreigabe offen |
+| NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus nur bei Bedarf; kein PLC-Code verändert | NC3B Runner bereit, 145 Unit-Tests; Stale-Script bestätigt, Installationsfreigabe offen |
 | NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | offen |
 | NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | offen |
 
