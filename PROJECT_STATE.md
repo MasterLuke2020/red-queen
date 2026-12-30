@@ -2,7 +2,7 @@
 
 **Stand:** 2026-12-30
 **Arbeitsbranch:** `namespace-cleanup` (Kandidat in privater HA-Produktion installiert; nicht veröffentlichen)
-**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. Betreiber meldet erfolgreiche praktische Abnahme einschließlich Nexus-Raffstores (Screenshot); INFO-Startmarker im Runner nicht nachgewiesen. Live-Registry-/Namespace-Audit PASS; Klassifikation von 43 lexikalischen Treffern und Nexus-Rebaseline offen. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
+**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. Betreiber meldet erfolgreiche praktische Abnahme einschließlich Nexus-Raffstores (Screenshot); INFO-Startmarker im Runner nicht nachgewiesen. Live-Registry-/Namespace-Audit und Restreferenzklassifikation PASS: keine aktiven Legacy-Referenzen im geprüften Scope. Nexus-Baseline vor/nach Cutover verifiziert; private Rebaseline offen. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
 **Veröffentlichter Ausgangsstand:** Red Queen 1.2.0, Git-Commit
 `bac67c3f2d8650e04236cb0ee596eedd870059e3` (main zum Startzeitpunkt).
 Der für den produktiven Cutover qualifizierte Integrationsinhalt stammt aus
@@ -425,6 +425,41 @@ in diesem Red-Queen-Meilenstein.
   vergleichen. Nur lesend, keine Datenbank öffnen. Alte Installer
   weiterhin gesperrt bis zur Rebaseline.
 
+## NC5B – abschließende Restreferenzen und Nexus-Baseline (2026-12-30)
+
+- Realer Host-Beleg: 4 historische HA-Storage-Dateien (3 frühere
+  Registry-/Restore-Sicherungen und trace.saved_traces), 39 Markdown-
+  Dokumente im Integrationspaket (README, Entwicklungshistorie, Release-
+  Notes und versionierte API-Verträge). `remaining_review_required: []`,
+  Lesefehler 0, Blocker 0. **Keine unerklärten aktiven WNHF-Referenzen
+  im geprüften Scope**; Registry- und Namespace-Migration abgeschlossen.
+  Historische Dokumente/Sicherungen nicht rückwirkend umbenennen;
+  aktive Anwender-/API-Dokumentation vor Veröffentlichung redaktionell
+  prüfen. Kein DB-Zugriff im Live-Audit; Recorder-Migration durch
+  erfolgreiches Cold-Staging und Betreiberabnahme belegt.
+- Nexus-YAML vor Migration SHA256
+  `66d70ea29aa71abf99c203685e0d6e855a6753ca2cd8c269df2d62bed601a24a`,
+  aktuell SHA256
+  `c3421b97151c78a0ba7c3cf6d68949b9073ab315f2f46af1277b6e867c32eff5`.
+  Beide stimmen mit dem privaten Migrationsbeleg überein. Vorheriger
+  Dashboardhash entspricht N2.6B. Asset SHA256
+  `de14cd9db26168478c121b11cb01c897ff7c6a22b685f7ab460f5cd13346d0d5`
+  unverändert zum Cold Backup und passend zum N2.6B-Marker.
+  Markerphase N2.6B, `marker_rebaseline_required: true`, null
+  produktive Schreibzugriffe/Neustarts. Der unveränderte historische
+  Marker ist erwartungsgemäß für das neue Dashboard nicht mehr gültig.
+- Nexus-Rebaseline vorzubereiten: alte Kataloge/Marker als historische
+  Belege erhalten, neue private Kataloge aus aktueller Registry,
+  explizite Identitätszuordnung per privatem Mapping-Beleg, neuen
+  verbindlichen Installations-/Rollback-Baseline-Vertrag qualifizieren.
+  Kein einfaches Überschreiben des alten Markerhashes oder Rückfall auf
+  das alte Dashboard; laufendes Dashboard/Asset müssen für reine
+  Kataloginventur nicht erneut installiert werden.
+- Weiterführend Wiki (Einrichtung, neue Funktionen, grafischer
+  Szeneneditor, manuelle YAML-Szenenanlage), öffentliche Release-
+  Qualifikation und ausdrückliche Versions-/Veröffentlichungsfreigabe
+  separat. Produktiver Kandidat weiterhin 2.0.0-dev0.
+
 ## Nächster Schritt – bereits ausgeführtes Cutover-Gate / Abnahme
 
 1. Script-Status geprüft: Betreiber-Screenshot bestätigt `unavailable` und
@@ -460,7 +495,7 @@ in diesem Red-Queen-Meilenstein.
 | NC2 | Bereinigter Integrationskandidat inkl. neuer Unique-IDs, Events, Attribute, Contract-IDs, Pfade, Stores, Beispiele und aktive Doku; aktualisierte vollständige Tests | Entwurf 2.0.0-dev0; 125 Tests PASS; keine Laufzeitabnahme |
 | NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus nur bei Bedarf; kein PLC-Code verändert | NC3B Runner bereit; NC4A WAL-Fix, 147 lokale Tests; Offline-Host-Requalifikation PASS |
 | NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | Betreiberfreigabe erteilt; erster Cutover vor Aktivierung blockiert/API wiederhergestellt; Offline-Review PASS; erneuter Cutover Exit 0, PRODUCTION_REVIEW; praktische Abnahme betreiberberichtet erfolgreich |
-| NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | NC5A Registry-/Namespace-Audit PASS, Resttrefferklassifikation und Nexus-Rebaseline offen |
+| NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | NC5A/B Registry-/Namespace-/Resttreffer-Audit PASS; Nexus-Baseline verifiziert, Rebaseline und Doku/Release offen |
 
 ### Migrationsvertrag
 
