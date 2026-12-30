@@ -490,6 +490,31 @@ in diesem Red-Queen-Meilenstein.
   alte Aliase nicht blind weiterverwenden. Noch keine neuen Installer
   und keine Veränderung des aktuellen, funktionierenden Dashboards.
 
+## NC6B – vollständiger Identitätsabgleich der Nexus-Kataloge (2026-12-30)
+
+- Realer Host-Beleg `NEXUS_IDENTITY_REBASELINE=PASS`.
+  Alle 217 Kandidaten exakt über die migrierte Entity-ID und Registry-
+  Identität/Unique-ID zugeordnet: Licht 57/57 (38 Entity-IDs umbenannt),
+  Cover 19/19 (17 umbenannt), Klima 20/20 (0 umbenannt), Öffnungen
+  121/121 (28 umbenannt). Keine fehlenden oder zusätzlichen Aliase,
+  keine Identitätsfehler, keine geprüfte Metadatendrift.
+- Licht-/Cover-/Klima-Aliase und Anzeigenamen unverändert. Öffnungen:
+  30 Aliasnummern geändert (alte O074–O080 → neue O097–O103,
+  alte O081–O103 → neue O074–O096), 27 Anzeigenamen geändert
+  (alte O081–O103 und O118–O121). Andere Aliase unverändert.
+  Aliasänderungen sind reine sortierungsbedingte Katalogverschiebungen;
+  keine physische Zuordnungsänderung. Keine rohen IDs exportiert,
+  keine Produktivwrites oder HA-Neustarts.
+- Konsequenz: private Nexus-Baseline als verifizierten neuen
+  Entwicklungsvertrag festhalten. Öffnungslaufzeitreview auf neuen
+  akzeptierten Katalog und remappte Alias-/Duplikat-Auswahl anpassen,
+  alte Installer/Marker/Kataloge nicht umschreiben. Alter Rückfall
+  bleibt gesicherter kompletter HA-Rückfall, keine alte Nexus-YAML
+  gegen neue Registry aktivieren. Künftiger neuer Nexus-Installer
+  muss den verifizierten neuen N2.6B-Dashboard-/Asset-Stand als
+  Ausgangspunkt verwenden und separat qualifiziert/freigegeben werden.
+  Keine Änderung der laufenden Visualisierung erforderlich.
+
 ## Nächster Schritt – bereits ausgeführtes Cutover-Gate / Abnahme
 
 1. Script-Status geprüft: Betreiber-Screenshot bestätigt `unavailable` und
