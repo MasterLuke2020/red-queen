@@ -2,7 +2,7 @@
 
 **Stand:** 2026-12-30
 **Arbeitsbranch:** `namespace-cleanup` (nicht produktiv, nicht veröffentlichen)
-**Meilenstein:** NC4A – erster freigegebener Host-Cutover vor Aktivierung blockiert; API wiederhergestellt. WAL-Fehler reproduziert und Staging korrigiert (147 Tests); reale Offline-Wiederholungsprüfung ausständig. Produktiv weiterhin Ausgangsstand; 2.0.0-dev0 unveröffentlicht.
+**Meilenstein:** NC4A – erster freigegebener Host-Cutover vor Aktivierung blockiert; API wiederhergestellt. WAL-Fehler reproduziert und Staging korrigiert (147 Tests); reale Offline-Wiederholungsprüfung bestanden; erneuter Cutover im unveränderten freigegebenen Umfang bereit. Produktiv weiterhin Ausgangsstand; 2.0.0-dev0 unveröffentlicht.
 **Veröffentlichter Ausgangsstand:** Red Queen 1.2.0, Git-Commit
 `bac67c3f2d8650e04236cb0ee596eedd870059e3` (main zum Startzeitpunkt).
 Der für den produktiven Cutover qualifizierte Integrationsinhalt stammt aus
@@ -318,20 +318,30 @@ in diesem Red-Queen-Meilenstein.
 - Ursache synthetisch exakt reproduziert: SQLite `mode=ro` auf einer
   geschlossenen WAL-Datenbank ohne Sidecars erzeugt dennoch eine leere
   WAL- und eine SHM-Datei. Der bisherige Staging-Plan öffnete die
-  verifizierte Backup-Datenbank. Reale Manifest-Differenz noch zu prüfen.
+  verifizierte Backup-Datenbank. Die tatsächliche Host-Prüfung bestätigte
+  ausschließlich neu angelegte SQLite-WAL-/SHM-Sidecars; der ursprüngliche
+  Manifest-Digest stimmt nach deren rein rechnerischem Ausschluss überein.
 - Reparatur: keine SQLite-Verbindung zum Cold Backup mehr; Recorder-
   Integritätsprüfung, Kollisionsschutz und Migration nur auf der
   byte-verifizierten Arbeitskopie. Unveränderte strikte Manifest-
   Prüfungen und Live-/Cold-Recorder-Zählabgleich im Cutover-Runner.
 - Regression vor Fix mit derselben Fehlermeldung fehlgeschlagen,
   danach 147 lokale Tests und Draft-Quellcode-Verification PASS.
-- Nächste Aktion: tatsächliche Backup-Differenz prüfen, nur wenn
-  Original-Manifest unverändert oder ausschließlich neu angelegte
-  leere WAL-/SHM-Sidecars erklärbar sind, Offline-Staging auf erhaltener
-  Sicherung ausführen. Kein HA-Stop, keine produktiven Schreibzugriffe.
-  Keine Wiederverwendung des gescheiterten Backups als neuer
-  produktiver Cutover-Rückfallpunkt; neuer Cutover benötigt frisches
-  verifiziertes Cold Backup. Keine Veröffentlichung.
+- Reale Offline-Wiederholungsprüfung für Commit
+  `8f32fa7ba2c4e2e1ffe8fd94bcf8d455bc5b6fed`:
+  `RQ_NC4A_OFFLINE_RECHECK=PASS`, `STAGE_READY_NOT_INSTALLED`,
+  2752 Backup-Einträge (2750 ursprünglich plus zwei SQLite-Sidecars),
+  2403 Registry-Zeilen, 170 Entity-IDs und 295 Unique-IDs umbenannt,
+  45 Dateien und zwei Verzeichnisse migriert, vier historische Dateien
+  erhalten, null aktive Legacy-Referenzen im geprüften Scope,
+  opaque Registry-Identitäten erhalten; Recorder: 170 Zustandsmetadaten,
+  null Statistikmetadaten, Primärschlüssel erhalten, null historische
+  Messzeilen geändert, quick_check PASS; Nexus-Dashboard angepasst.
+  Erhaltenes Backup unverändert, temporäre Stage entfernt, null
+  produktive Schreibzugriffe/Neustarts. Noch keine Produktivinstallation.
+- Nächste Aktion: erneuter Cutover im bereits freigegebenen und
+  unveränderten Scope mit frischem verifiziertem Cold Backup.
+  Bei abweichendem Live-Preflight blockieren; keine Veröffentlichung.
 
 ## Nächster Schritt – Betreiberentscheidung / Cutover-Gate
 
@@ -343,8 +353,9 @@ in diesem Red-Queen-Meilenstein.
    Sie gilt ausschließlich für diesen geplanten Cutover mit den unten
    genannten Scope-Grenzen, nicht für eine öffentliche Veröffentlichung.
    Erster Versuch vor Aktivierung abgebrochen; API wiederhergestellt.
-   Für den unveränderten Umfang erst Offline-Wiederholungsprüfung auf dem
-   erhaltenen Cold Backup durchführen; danach erneuten Cutover entscheiden.
+   Offline-Wiederholungsprüfung auf erhaltenem Backup PASS. Erneuter
+   Cutover mit WAL-korrigiertem Staging im unveränderten Umfang; die
+   Freigabe ist keine Freigabe zur Veröffentlichung.
 3. Verifizierten aktuellen Branch-Commit in separatem sauberem Checkout
    materialisieren. Review vor sudo-Ausführung. Bei bestätigtem Stale
    den konkreten Entity-ID-Parameter ergänzen. Runner beabsichtigte
@@ -366,8 +377,8 @@ in diesem Red-Queen-Meilenstein.
 |---|---|---|
 | NC1 | Quell- und Site-Inventur, exakte Besitz-/Kollisionsanalyse, private Referenzen geprüft | Host-Inventur und lokale Fremdklassifikation erfolgt |
 | NC2 | Bereinigter Integrationskandidat inkl. neuer Unique-IDs, Events, Attribute, Contract-IDs, Pfade, Stores, Beispiele und aktive Doku; aktualisierte vollständige Tests | Entwurf 2.0.0-dev0; 125 Tests PASS; keine Laufzeitabnahme |
-| NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus nur bei Bedarf; kein PLC-Code verändert | NC3B Runner bereit; NC4A WAL-Fix, 147 lokale Tests; Offline-Host-Requalifikation offen |
-| NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | Betreiberfreigabe erteilt; erster Cutover vor Aktivierung blockiert/API wiederhergestellt; Offline-Review offen |
+| NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus nur bei Bedarf; kein PLC-Code verändert | NC3B Runner bereit; NC4A WAL-Fix, 147 lokale Tests; Offline-Host-Requalifikation PASS |
+| NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | Betreiberfreigabe erteilt; erster Cutover vor Aktivierung blockiert/API wiederhergestellt; Offline-Review PASS; erneuter Cutover bereit |
 | NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | offen |
 
 ### Migrationsvertrag
