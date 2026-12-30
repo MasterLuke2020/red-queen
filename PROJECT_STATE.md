@@ -2,7 +2,7 @@
 
 **Stand:** 2026-12-30
 **Arbeitsbranch:** `namespace-cleanup` (Kandidat in privater HA-Produktion installiert; nicht veröffentlichen)
-**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. INFO-Startmarker fehlt; praktische Laufzeit-/Historien-/Nexus-Abnahme offen. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
+**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. Betreiber meldet erfolgreiche praktische Abnahme einschließlich Nexus-Raffstores (Screenshot); INFO-Startmarker im Runner nicht nachgewiesen. Abschließender Live-Namespace-Audit und Nexus-Rebaseline offen. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
 **Veröffentlichter Ausgangsstand:** Red Queen 1.2.0, Git-Commit
 `bac67c3f2d8650e04236cb0ee596eedd870059e3` (main zum Startzeitpunkt).
 Der für den produktiven Cutover qualifizierte Integrationsinhalt stammt aus
@@ -372,6 +372,34 @@ in diesem Red-Queen-Meilenstein.
   private Nexus-Rebaseline und Wiki erst nach praktischer Abnahme.
   Öffentliche Version/Freigabe bleiben separate Entscheidungen.
 
+## NC4C – Betreiberabnahme (2026-12-30)
+
+- Nach der Aufforderung zur praktischen Prüfung meldet der Betreiber
+  „Schaut alles gut aus“ und bestätigt zusätzlich die korrekte Darstellung
+  der Raffstores in der Nexus-3D-Ansicht (Screenshot mit sichtbarem
+  beschattetem Fenster und Live-Lichtkennzeichnung).
+- Die praktische Abnahme ist damit **betreiberberichteter Erfolg**;
+  keine unabhängige Einzelprüfung aller Geräte, Historien oder
+  automationsseitigen Schutzfunktionen behauptet. Der fehlende INFO-Marker
+  aus NC4B bleibt als technischer Hinweis dokumentiert, nicht als
+  nachgewiesener Setup-Fehler. Keine öffentliche Freigabe erteilt.
+- Nächste Aktion NC5A: rein lesender Scan der laufenden produktiven
+  Installation, erneute Prüfung aller alten Entity-/Unique-IDs, Stores,
+  Pfade und aktiven Referenzen; Vergleich Nexus-YAML mit privatem Mapping-
+  Beleg. Kein HA-Neustart, keine Servicecalls, kein DB-Open.
+- Nexus: privates Repository `MasterLuke2020/weidnerhome-ha` geprüft.
+  N2.7A.1-Revision `d86fa7bb2ea7748bb3b143fedfb002246b1bd89a`
+  enthält in `deployment/nexus_opening_runtime.py` explizite historische
+  WNHF-Anzeigenamen und einen Vor-Migration-Kataloghash. Das ist eine
+  gezielte alte Review-Bindung, keine Ursache für den funktionierenden
+  produktiven Nexus-Renderer. N2.7A.1-Laufzeitreview und alte Installer
+  bis zur privaten Rebaseline nicht ausführen. Neue Inventur, Mapping-
+  Abgleich (alte Aliase nicht blind wiederverwenden), aktive Dashboard-
+  SHA-Baseline und zugehörige Installations-/Rollback-Verträge prüfen.
+  Keine privaten Kataloge oder Roh-IDs in Git. Aktuelle Nexus-Projektakte
+  im privaten Repository und deren Projektregeln vor Entwicklung lesen;
+  Nexus-main wurde hierfür noch nicht verändert.
+
 ## Nächster Schritt – bereits ausgeführtes Cutover-Gate / Abnahme
 
 1. Script-Status geprüft: Betreiber-Screenshot bestätigt `unavailable` und
@@ -394,10 +422,9 @@ in diesem Red-Queen-Meilenstein.
 4. `--approve-production-cutover` nur nach konkreter Freigabe.
    Transaktion per systemd-run erfolgreich ausgeführt; Exit 0,
    produktiver Review offen. Keine weitere Ausführung ohne neue Notwendigkeit.
-5. API-/Registry-Review plus praktische HA-/Nexus-/Historienabnahme;
-   keine Erfolgsmeldung ohne tatsächliche Host-Ausgabe und Funktionsprüfung.
-   Bei bestätigtem Erfolg private Nexus-Projektakte und Wiki aktualisieren,
-   ggf. private Catalog-/Release-SHA-Rebaseline durchführen. Endgültige
+5. API-/Registry-Review PASS; Betreiber meldet funktionalen Erfolg inkl.
+   Nexus-Raffstores. Abschließenden lesenden Live-Audit und Nexus-Rebaseline
+   durchführen, private Nexus-Projektakte und Wiki aktualisieren. Endgültige
    Version und Veröffentlichung bleiben separate Entscheidungen.
 
 ## Folgeschritte
@@ -407,8 +434,8 @@ in diesem Red-Queen-Meilenstein.
 | NC1 | Quell- und Site-Inventur, exakte Besitz-/Kollisionsanalyse, private Referenzen geprüft | Host-Inventur und lokale Fremdklassifikation erfolgt |
 | NC2 | Bereinigter Integrationskandidat inkl. neuer Unique-IDs, Events, Attribute, Contract-IDs, Pfade, Stores, Beispiele und aktive Doku; aktualisierte vollständige Tests | Entwurf 2.0.0-dev0; 125 Tests PASS; keine Laufzeitabnahme |
 | NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus nur bei Bedarf; kein PLC-Code verändert | NC3B Runner bereit; NC4A WAL-Fix, 147 lokale Tests; Offline-Host-Requalifikation PASS |
-| NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | Betreiberfreigabe erteilt; erster Cutover vor Aktivierung blockiert/API wiederhergestellt; Offline-Review PASS; erneuter Cutover Exit 0, PRODUCTION_REVIEW; praktische Abnahme offen |
-| NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | offen |
+| NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | Betreiberfreigabe erteilt; erster Cutover vor Aktivierung blockiert/API wiederhergestellt; Offline-Review PASS; erneuter Cutover Exit 0, PRODUCTION_REVIEW; praktische Abnahme betreiberberichtet erfolgreich |
+| NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | NC5A Live-Audit und Nexus-Rebaseline offen |
 
 ### Migrationsvertrag
 
