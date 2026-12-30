@@ -2,7 +2,7 @@
 
 **Stand:** 2026-12-30
 **Arbeitsbranch:** `namespace-cleanup` (Kandidat in privater HA-Produktion installiert; nicht veröffentlichen)
-**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. Betreiber meldet erfolgreiche praktische Abnahme einschließlich Nexus-Raffstores (Screenshot); INFO-Startmarker im Runner nicht nachgewiesen. Live-Registry-/Namespace-Audit und Restreferenzklassifikation PASS: keine aktiven Legacy-Referenzen im geprüften Scope. Nexus-Baseline verifiziert, alle vier Kataloge und remappte Öffnungs-Laufzeitreview auf dem Host bestätigt. Privates WeidnerHome-Wiki auf GitHub aktualisiert; Host-Wiki-Synchronisation noch nicht bestätigt. Öffentliche Dokumentation, Release-Qualifikation und endgültige Release-Entscheidung offen. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
+**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. Betreiber meldet erfolgreiche praktische Abnahme einschließlich Nexus-Raffstores (Screenshot); INFO-Startmarker im Runner nicht nachgewiesen. Live-Registry-/Namespace-Audit und Restreferenzklassifikation PASS: keine aktiven Legacy-Referenzen im geprüften Scope. Nexus-Baseline verifiziert, alle vier Kataloge und remappte Öffnungs-Laufzeitreview auf dem Host bestätigt. Privates WeidnerHome-Wiki auf GitHub aktualisiert; Host-Wiki-Synchronisation erfolgreich bestätigt. Öffentliche Dokumentation, Release-Qualifikation und endgültige Release-Entscheidung offen. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
 **Veröffentlichter Ausgangsstand:** Red Queen 1.2.0, Git-Commit
 `bac67c3f2d8650e04236cb0ee596eedd870059e3` (main zum Startzeitpunkt).
 Der für den produktiven Cutover qualifizierte Integrationsinhalt stammt aus
@@ -550,8 +550,10 @@ in diesem Red-Queen-Meilenstein.
   Pfade/Funktionsverträge gegen tatsächlich installierten Commit geprüft,
   12 YAML-, 2 JSON- und 6 Bash-Beispiele syntaktisch validiert,
   keine Beispielbefehle auf Produktion ausgeführt. Alle neun Remote-
-  Dateien exakt verifiziert. Lokale DokuWiki-Synchronisation über den
-  vorhandenen systemd-Dienst noch nicht bestätigt.
+  Dateien exakt verifiziert. Lokale DokuWiki-Synchronisation am 2026-12-30 durch Betreiber-Log
+  bestätigt: `[wiki-sync] Erfolgreich: 3aa9b11`, Suchindex aktualisiert,
+  `main...origin/main` ohne Abweichungsanzeige, Dienst erfolgreich beendet.
+  Damit ist der private Wiki-Handover abgeschlossen.
 - Keine weiteren Produktivänderungen, keine HA-Neustarts, keine
   Geräteaktionen, kein neuer Testcontainer und keine öffentliche
   Veröffentlichung durch NC7. Aktuelle private Installation 2.0.0-dev0
@@ -596,7 +598,7 @@ in diesem Red-Queen-Meilenstein.
 | NC2 | Bereinigter Integrationskandidat inkl. neuer Unique-IDs, Events, Attribute, Contract-IDs, Pfade, Stores, Beispiele und aktive Doku; aktualisierte vollständige Tests | Entwurf 2.0.0-dev0; 125 Tests PASS; keine Laufzeitabnahme |
 | NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus nur bei Bedarf; kein PLC-Code verändert | NC3B Runner bereit; NC4A WAL-Fix, 147 lokale Tests; Offline-Host-Requalifikation PASS |
 | NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | Betreiberfreigabe erteilt; erster Cutover vor Aktivierung blockiert/API wiederhergestellt; Offline-Review PASS; erneuter Cutover Exit 0, PRODUCTION_REVIEW; praktische Abnahme betreiberberichtet erfolgreich |
-| NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | NC5A/B Registry-/Namespace-/Resttreffer-Audit PASS; Nexus-Baseline und neue Kataloge/Öffnungsreview auf Host PASS; privates Wiki auf GitHub aktualisiert (NC7); öffentl. Doku/Release offen |
+| NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | NC5A/B Registry-/Namespace-/Resttreffer-Audit PASS; Nexus-Baseline und neue Kataloge/Öffnungsreview auf Host PASS; privates Wiki auf GitHub aktualisiert und Host-Sync PASS (NC7); öffentl. Doku/Release offen |
 
 ### Migrationsvertrag
 
