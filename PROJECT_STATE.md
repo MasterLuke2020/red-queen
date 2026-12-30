@@ -2,7 +2,7 @@
 
 **Stand:** 2026-12-30
 **Arbeitsbranch:** `namespace-cleanup` (Kandidat in privater HA-Produktion installiert; nicht veröffentlichen)
-**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. Betreiber meldet erfolgreiche praktische Abnahme einschließlich Nexus-Raffstores (Screenshot); INFO-Startmarker im Runner nicht nachgewiesen. Live-Registry-/Namespace-Audit und Restreferenzklassifikation PASS: keine aktiven Legacy-Referenzen im geprüften Scope. Nexus-Baseline vor/nach Cutover verifiziert; private Rebaseline offen. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
+**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. Betreiber meldet erfolgreiche praktische Abnahme einschließlich Nexus-Raffstores (Screenshot); INFO-Startmarker im Runner nicht nachgewiesen. Live-Registry-/Namespace-Audit und Restreferenzklassifikation PASS: keine aktiven Legacy-Referenzen im geprüften Scope. Nexus-Baseline verifiziert, alle vier Kataloge und remappte Öffnungs-Laufzeitreview auf dem Host bestätigt. Wiki-Aktualisierung und endgültige Release-Entscheidung offen. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
 **Veröffentlichter Ausgangsstand:** Red Queen 1.2.0, Git-Commit
 `bac67c3f2d8650e04236cb0ee596eedd870059e3` (main zum Startzeitpunkt).
 Der für den produktiven Cutover qualifizierte Integrationsinhalt stammt aus
@@ -525,8 +525,13 @@ in diesem Red-Queen-Meilenstein.
   tatsächlicher Red-Queen-Display-Token-Regel abgeleitet; noch auf Host
   strikt gegen neuen Katalog zu validieren. Historische Installer nicht
   geändert, neuer N2.7-Installer noch nicht implementiert.
-  Abschließende lesende Template-Generierung ohne Ausgabe an Chat
-  durchführen; eigentliche N2.7-Funktionsentwicklung im Nexus-Projekt.
+  Host-Bestätigung für Commit `216d0a6b53dec7eb4b2dea2d1e1620eba6e5237c`:
+  vollständiger 136-Pfade-Checkout, 0 fehlend/unerwartet, 230 Tests
+  (224 durchgeführt PASS, 6 optionale Skips),
+  `NEXUS_OPENING_NAMESPACE_VALIDATION=PASS`. Exakte neue Auswahl/Labels
+  durch lesenden Generator bestätigt; keine echte Hauszustandsvorlage
+  ausgewertet, keine IDs an Chat, keine Geräteaktion/Installation.
+  Eigentliche N2.7-Funktionsentwicklung im Nexus-Projekt auf neuer Baseline.
   Red-Queen-Migration selbst abgeschlossen; Wiki und Versionsfreigabe offen.
 
 ## Nächster Schritt – bereits ausgeführtes Cutover-Gate / Abnahme
@@ -564,7 +569,7 @@ in diesem Red-Queen-Meilenstein.
 | NC2 | Bereinigter Integrationskandidat inkl. neuer Unique-IDs, Events, Attribute, Contract-IDs, Pfade, Stores, Beispiele und aktive Doku; aktualisierte vollständige Tests | Entwurf 2.0.0-dev0; 125 Tests PASS; keine Laufzeitabnahme |
 | NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus nur bei Bedarf; kein PLC-Code verändert | NC3B Runner bereit; NC4A WAL-Fix, 147 lokale Tests; Offline-Host-Requalifikation PASS |
 | NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | Betreiberfreigabe erteilt; erster Cutover vor Aktivierung blockiert/API wiederhergestellt; Offline-Review PASS; erneuter Cutover Exit 0, PRODUCTION_REVIEW; praktische Abnahme betreiberberichtet erfolgreich |
-| NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | NC5A/B Registry-/Namespace-/Resttreffer-Audit PASS; Nexus-Baseline verifiziert, Rebaseline und Doku/Release offen |
+| NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | NC5A/B Registry-/Namespace-/Resttreffer-Audit PASS; Nexus-Baseline und neue Kataloge/Öffnungsreview auf Host PASS; Doku/Release offen |
 
 ### Migrationsvertrag
 
