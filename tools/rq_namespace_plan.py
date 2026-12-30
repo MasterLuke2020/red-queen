@@ -30,6 +30,15 @@ VALID_ENTITY_ID = re.compile(r"^[a-z][a-z0-9_]*\.[a-z0-9_]+$")
 CORE_REGISTRIES = frozenset({"core.entity_registry", "core.device_registry", "core.config_entries"})
 # Recorder/trace/log data are historical evidence, not active configuration.
 HISTORICAL_STORES = frozenset({"trace.saved_traces"})
+HISTORICAL_STORE_BACKUP = re.compile(
+    r"^core\.(?:device_registry|entity_registry|restore_state)"
+    r"(?:\.backup_security_cleanup|\.\d{8}_\d{6}\.migration_backup)$"
+)
+
+
+def historical_store(name: str) -> bool:
+    return name in HISTORICAL_STORES or HISTORICAL_STORE_BACKUP.fullmatch(name) is not None
+
 # Never rename credentials even if the historical acronym occurs in them.
 SENSITIVE_KEY = re.compile(r"(?i)(?:^|[_-])(?:password|passwd|secret|token|credential|api_key|private_key|client_secret|access_key|authorization|username|host|hostname)(?:$|[_-])")
 SENSITIVE_YAML_LINE = re.compile(r"(?i)^\s*(?:-\s*)?[^:#\n]*(?:password|passwd|secret|token|credential|api[_-]?key|private[_-]?key|authorization|username|host|hostname)[^:#\n]*:\s*.*wnhf")
@@ -266,6 +275,10 @@ def yaml_guard(text: str) -> None:
 
 def transformed_text(text: str, relative: str, plan: IdentityPlan) -> str:
     p = Path(relative)
+    # Path-only rename: do not reserialize otherwise unchanged historical or
+    # semantic payloads. The directory/leaf move itself is planned separately.
+    if not TOKEN.search(text):
+        return text
     if p.parts[0] == ".storage" or p.suffix.lower() == ".json":
         try:
             old_doc = json.loads(text)
@@ -306,7 +319,7 @@ def file_plan(config: Path, scope: list[dict], plan: IdentityPlan) -> tuple[list
         if group == "other_component":
             blockers.append({"path": path, "reason": "Legacy token in another integration component"})
             continue
-        if p.parts[0] == ".storage" and p.name in HISTORICAL_STORES:
+        if p.parts[0] == ".storage" and historical_store(p.name):
             historical.append({"path": path, "legacy_tokens": entry["legacy_tokens"]})
             continue
         try:
@@ -421,7 +434,7 @@ def recorder_preflight(path: Path, entity_map: dict[str, str]) -> dict:
 
 
 def prepare(config: Path, *, expected_rq: int | None = None, expected_local: int | None = None,
-            recorder: Path | None = None) -> dict:
+            recorder: Path | None = None, approved_stale: frozenset[str] = frozenset()) -> dict:
     inventory = audit(config)
     result = {"status": "BLOCKED", "production_writes": 0, "service_calls": 0,
               "container_starts": 0, "blockers": []}
@@ -452,8 +465,12 @@ def prepare(config: Path, *, expected_rq: int | None = None, expected_local: int
         if inventory["scans"]["ha"]["read_errors"] or inventory["scans"]["ha"]["truncated"]:
             result["blockers"].append("Incomplete file inventory")
         result["blockers"].extend(problems)
-        if result["definition_evidence"]["unresolved"]:
+        unresolved = {x["entity_id"] for x in result["definition_evidence"]["unresolved"]}
+        if approved_stale - unresolved:
+            result["blockers"].append("Requested stale-entity acknowledgement does not match the unresolved set")
+        if unresolved - approved_stale:
             result["blockers"].append("Local unique IDs without definition evidence require classification")
+        result["definition_evidence"]["acknowledged_stale"] = sorted(approved_stale & unresolved)
         if recorder is not None:
             result["recorder"] = recorder_preflight(recorder, plan.entity_map)
             if result["recorder"]["status"] == "BLOCKED":
@@ -473,8 +490,10 @@ def main() -> int:
     p.add_argument("--expect-local", type=int)
     p.add_argument("--recorder-read-only", type=Path, help="Query metadata from SQLite using mode=ro; no database changes")
     p.add_argument("--summary", action="store_true", help="Suppress SHA256 values; keep proposed paths, counts and unresolved IDs")
+    p.add_argument("--acknowledge-stale", action="append", default=[], metavar="ENTITY_ID",
+                   help="Explicitly retain and rename an operator-confirmed obsolete registry row; does not delete it")
     a = p.parse_args()
-    result = prepare(a.config, expected_rq=a.expect_rq, expected_local=a.expect_local,recorder=a.recorder_read_only)
+    result = prepare(a.config, expected_rq=a.expect_rq, expected_local=a.expect_local,recorder=a.recorder_read_only,approved_stale=frozenset(a.acknowledge_stale))
     if a.summary:
         for record in result.get("file_plan", []):
             record.pop("before_sha256",None)

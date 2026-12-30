@@ -2,7 +2,7 @@
 
 **Stand:** 2026-12-30
 **Arbeitsbranch:** `namespace-cleanup` (nicht produktiv, nicht veröffentlichen)
-**Meilenstein:** NC3A – gemeinsame Migration als lesender Plan vorbereitet. NC1 Host-Inventur und Fremdentitätsklassifikation erfolgt; NC2A Quellcode-Entwurf 2.0.0-dev0 statisch/testqualifiziert. Keine Installationsfreigabe.
+**Meilenstein:** NC3B – reale Migrationsvorschau erhalten; Offline-Staging und freigabepflichtiger Cutover-Runner synthetisch qualifiziert. Ein ungeklärter lokaler Script-Eintrag, Operatorbestätigung und explizite Installationsfreigabe ausständig. NC2A Quellcode-Entwurf 2.0.0-dev0 unveröffentlicht.
 **Veröffentlichter Ausgangsstand:** Red Queen 1.2.0, Git-Commit
 `bac67c3f2d8650e04236cb0ee596eedd870059e3` (main zum Startzeitpunkt).
 Der für den produktiven Cutover qualifizierte Integrationsinhalt stammt aus
@@ -211,31 +211,125 @@ werden nicht allein wegen ihrer Zugehörigkeit umbenannt.
 - Tests: 137 Unit-Tests lokal erfolgreich, einschließlich synthetischer
   Datenbank-Kopie, Transaktions-/Identitäts- und Quellzuordnungsprüfungen.
 
-## Nächster Schritt – NC3A Migrationsvorschau (read-only)
+## NC3A – reale Migrationsvorschau (Host-Ausgabe 2026-12-30)
 
-Separaten Checkout des tatsächlichen verifizierten Branch-Commits verwenden:
+Vorgelegter Plan von Commit `c9a63cbc3998075f2a820b8e4ca761d0506d1b8a`:
 
-```bash
-sudo python3 -B tools/rq_namespace_plan.py \
-  --config /pfad/zur/ha/config \
-  --expect-rq 245 --expect-local 50 \
-  --recorder-read-only /pfad/zur/ha/config/home-assistant_v2.db \
-  --summary
-```
+| Befund | Ergebnis |
+|---|---:|
+| Status | BLOCKED |
+| Eigene + lokale fremde Unique-IDs | 245 + 50 = 295 |
+| Entity-IDs | 124 + 46 = 170 |
+| Red-Queen-Geräte / Device-Identifier-Wertänderungen | 36 / 0 |
+| Lokale Quelldefinitionskandidaten | 49 / 50 |
+| Ungeklärte lokale Zeilen | 1 Script |
+| Geplante Dateien (ursprünglicher Plan) | 48 |
+| Verzeichniswechsel | 2 |
+| Recorder-Zustandsmetadaten umzubenennen | 170 |
+| Statistikmetadaten umzubenennen | 0 |
+| Recorder-Ziel-/Doppelkollisionen | 0 |
+| Produktions-Writes, Service-Aufrufe, Containerstarts | 0 |
 
-Der Befehl erzeugt ausschließlich JSON-Ausgabe, keine Änderungen an der
-HA-Konfiguration oder Recorder-Datenbank. Ein kurzer SQLite-Lesezugriff
-verwendet die bestehende Datenbank/ggf. WAL-Infrastruktur. Ausgabe
-einschließlich konkreter Blocker und Datei-/Verzeichnispläne gemeinsam
-prüfen. `PLAN_ONLY` ist **keine Installationsfreigabe**. Bei Datenbank-
-Metadatakollision oder fehlender Quellzuordnung nicht automatisch anwenden.
-Bei noch nicht überprüfbarem DB-Schema/Sidecar Live-Check weglassen und
-auf verifizierter Cold Copy nachholen; keine DB-Mutation im laufenden HA.
+Keine weiteren Planblocker gemeldet. Die zuvor fehlende Input-Datetime-
+Definition wurde über den lokalen Helper-Store nachgewiesen. Ein lokales
+historisches All-Off-Script hat weiterhin keine Definitionsfundstelle.
+Exakte Entity-ID ist im privaten Host-Plan sichtbar; nicht in öffentliche
+Konfiguration übernehmen. Betreiber muss prüfen, ob diese Script-Entität
+in HA derzeit aktiv, unavailable oder nicht vorhanden ist; nicht auslösen.
+Ist sie wirklich verwaist, vorhandene Registry-Zeile **umbenennen und
+beibehalten** (kein Löschen, kein neu erzeugtes Script). Nur nach
+ausdrücklicher Bestätigung genau diese Entity-ID mit
+`--acknowledge-stale ENTITY_ID` angeben. Bei aktivem Script muss die
+generierende Definition zuerst identifiziert werden. Keine generelle
+Ausnahme für unbekannte Unique-IDs.
 
-Danach NC3B: Plan auf die tatsächlichen Quellen abstimmen und in eine
-einmalige kontrollierte Offline-Migrations-/Rollback-Transaktion integrieren.
-Keine separate HA-Testumgebung, keine pauschale Git-Synchronisierung der
-privaten Konfiguration. Noch keine Produktivinstallation.
+Die Vorschau enthielt fälschlich drei historische .storage-Sicherungsdateien
+(core.device_registry mit datiertem migration_backup-Suffix, entity_registry
+und restore_state mit backup_security_cleanup-Suffix) als Änderungsziele.
+Diese werden nun zusätzlich zu trace.saved_traces als historische
+unveränderliche Dateien behandelt. Erwarteter aktiver Scope: **45 Dateien**,
+2 Verzeichniswechsel; alle vier historischen Dateien byte-identisch erhalten.
+Keine neue Produktionsausgabe hierzu vorliegend; der Cutover-Preflight
+prüft die konkrete Anzahl erneut.
+
+Recorder live query-only erfolgreich, 170 Zustands-Metadata-Schlüssel
+haben vorhandene Zuordnungen; keine Statistik-Schlüssel zu ändern und
+keine Kollisionen. Das ist noch kein Beleg für erfolgreiche Datenmigration.
+Cold-Copy-Prüfung erneut unmittelbar vor der Migration.
+
+### Nexus – koordinierte Fortsetzung erforderlich
+
+Der Quellcheckout-Inventurscan hatte null Legacy-Tokens. Der tatsächliche
+Produktivplan zeigt jedoch **39** Legacy-Tokens in der generierten
+`nexus/nexus-control.yaml`. Sie liegen in einem lokalen Deployment-Artefakt
+mit privaten Entity-Bindings, nicht im Git-Quelltemplate. Dieses Artefakt
+wird im gemeinsamen Cutover mitmigriert. Die geprüften Nexus-Installer
+verwenden lokal gespeicherte private Kataloge und feste Release-/Catalog-SHAs.
+Eine direkte Dashboardänderung kann daher deren bisherige
+Status-/Install-/Rollback-Verträge absichtlich fail-closed machen.
+Keine automatische Wiederinstallation eines alten Nexus-Stands nach
+dem Namespace-Cutover. Die produktive Abnahme muss Nexus mit einbeziehen.
+Anschließend koordinierte Rebaselining-Fortsetzung im privaten Nexus-Projekt:
+neuen lokalen Registry-Katalog erzeugen, alte private Bindings anhand des
+privaten Mapping-Belegs auf neue IDs abgleichen, SHA-Baseline/Abnahme
+aktualisieren. Keine produktiven Entity-IDs in Git und keine pauschale
+Synchronisierung. Keine Änderung des privaten Nexus-Repositorys erfolgt
+in diesem Red-Queen-Meilenstein.
+
+## NC3B – Offline-Staging und Cutover-Runner
+
+- `tools/rq_namespace_stage.py`: ausschließlich Copy-Staging aus einer
+  bestätigten unabhängigen Cold-Backup-Kopie. Vollständiges
+  Datei-/Ownership-/Mode-/SHA-Manifest, geprüfte Candidate-Package-Dateien
+  (196), JSON/Store- und YAML-Parsing/Struktursignatur, gezielte Pfad-/
+  Verzeichnisumbenennung, Recorder-Metadata-Transaktion, Invarianten,
+  Post-Scan auf aktive Legacy-Tokens, unveränderte historische Dateien und
+  Backup. Keine produktive Aktivierung durch dieses Tool.
+- `tools/rq_namespace_cutover.py`: explizit freigabepflichtige lokale
+  Docker-Transaktion. Prüft sauber gepinnten Git-Checkout, lokale
+  PyYAML-Verfügbarkeit, HA 2026.12.0, bestehenden bind mount, Host-Netzwerk,
+  keine fremden überlappenden Mounts, Live-Plan-/Recorder-Zahlen und
+  Speicherplatz. Stoppt ausschließlich den vorhandenen HA-Container.
+  Vollständiges Cold Backup, Kopie-Staging, prüft Original und Sicherung,
+  aktiviert durch Verzeichniswechsel bei gestopptem Container.
+  Behält unabhängiges Cold Backup **und** ursprüngliches HA-Verzeichnis.
+  Startet denselben Container; verifiziert API, Registry-Identitäten und
+  beobachtbare Setup-Fehler, Info-Startmarker ggf. REVIEW. Bei Fehler
+  automatische Restore-Verzeichnisrename und Start des bisherigen HA;
+  bei unvollständiger Rückkehr MANUAL_RECOVERY_REQUIRED, Original/Backup
+  werden nicht gelöscht. Private Mapping-/Transaktionsbelege unter
+  dem neuen Workspace, mode 0600/0700. Keine neue Docker-Instanz,
+  keine PLC-/Compose-/Core-Image-Änderung.
+- Lokal synthetisch getestet: 145 Unit-Tests, inklusive vollständiger
+  Copy-Staging-Transaktion mit Recorder, historischen Backup-Dateien,
+  doppelten YAML-Schlüsseln, expliziter Stale-Entity-Bestätigung sowie
+  gemocktem erfolgreichem/fehlgeschlagenem Docker-Cutover und Rückfall.
+  Keine echte HA-Laufzeit-/Hardwareabnahme. Git-Quellcode-Entwurf
+  2.0.0-dev0 unverändert, kein neuer Release publiziert.
+
+## Nächster Schritt – Betreiberentscheidung / Cutover-Gate
+
+1. Ungeklärten Script-Status im produktiven HA ansehen (Entwicklerwerkzeuge →
+   Zustände), nicht auslösen. Wenn verwaist/unavailable und Betreiber
+   bestätigt, nur genau den gemeldeten Registry-Eintrag als stale
+   anerkennen; Identität und Verlauf bleiben erhalten. Bei aktivem Script
+   Quellnachweis klären, kein Cutover.
+2. Explizite Freigabe zur produktiven Namespace-Migration einholen.
+   Vorliegende ältere 1.2.0-Freigabe gilt nicht für diesen Cutover.
+3. Verifizierten aktuellen Branch-Commit in separatem sauberem Checkout
+   materialisieren. Review vor sudo-Ausführung. Bei bestätigtem Stale
+   den konkreten Entity-ID-Parameter ergänzen. Runner beabsichtigte
+   Scope-Argumente: 245 RQ, 50 lokale fremde, 170 Entity-IDs, 295 Unique-IDs,
+   45 Dateiänderungen, 170 Recorder-Zustandsmetadaten. Bei Abweichung
+   **vor** produktivem Schreiben blockieren und prüfen.
+4. `--approve-production-cutover` nur nach konkreter Freigabe.
+   Transaktion zur Start-/Rollback-Sicherheit möglichst in kontrollierter
+   SSH-/systemd-run-Sitzung ausführen.
+5. API-/Registry-Review plus praktische HA-/Nexus-/Historienabnahme;
+   keine Erfolgsmeldung ohne tatsächliche Host-Ausgabe und Funktionsprüfung.
+   Bei bestätigtem Erfolg private Nexus-Projektakte und Wiki aktualisieren,
+   ggf. private Catalog-/Release-SHA-Rebaseline durchführen. Endgültige
+   Version und Veröffentlichung bleiben separate Entscheidungen.
 
 ## Folgeschritte
 
@@ -243,7 +337,7 @@ privaten Konfiguration. Noch keine Produktivinstallation.
 |---|---|---|
 | NC1 | Quell- und Site-Inventur, exakte Besitz-/Kollisionsanalyse, private Referenzen geprüft | Host-Inventur und lokale Fremdklassifikation erfolgt |
 | NC2 | Bereinigter Integrationskandidat inkl. neuer Unique-IDs, Events, Attribute, Contract-IDs, Pfade, Stores, Beispiele und aktive Doku; aktualisierte vollständige Tests | Entwurf 2.0.0-dev0; 125 Tests PASS; keine Laufzeitabnahme |
-| NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus nur bei Bedarf; kein PLC-Code verändert | NC3A Plan bereit, 137 Unit-Tests, Host-Plan offen; produktiver Runner offen |
+| NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus nur bei Bedarf; kein PLC-Code verändert | NC3B Runner bereit, 145 Unit-Tests; Stale-Script- und Installationsfreigabe offen |
 | NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | offen |
 | NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | offen |
 
