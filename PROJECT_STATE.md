@@ -514,6 +514,20 @@ in diesem Red-Queen-Meilenstein.
   muss den verifizierten neuen N2.6B-Dashboard-/Asset-Stand als
   Ausgangspunkt verwenden und separat qualifiziert/freigegeben werden.
   Keine Änderung der laufenden Visualisierung erforderlich.
+- Private Nexus-main aktualisiert: `216d0a6b53dec7eb4b2dea2d1e1620eba6e5237c`,
+  vollständige frische Remote-Kopie 136 Pfade/Blob-Hashes geprüft,
+  230 Python-Tests inkl. Jinja und 52 Node-Tests PASS. Neuer
+  `deployment/namespace_rebaseline.json` enthält nur verifizierte
+  SHA-/Katalog-/Alias-Verträge, keine privaten Entity-IDs. Öffnungs-
+  laufzeitreview für dieselben 61 Kandidaten remappt, 28 Aliaswechsel,
+  23 erwartete neue Anzeigenamen, Duplikatvergleich angepasst.
+  Neue erwartete Anzeigenamen aus bestätigtem Aliasabgleich und
+  tatsächlicher Red-Queen-Display-Token-Regel abgeleitet; noch auf Host
+  strikt gegen neuen Katalog zu validieren. Historische Installer nicht
+  geändert, neuer N2.7-Installer noch nicht implementiert.
+  Abschließende lesende Template-Generierung ohne Ausgabe an Chat
+  durchführen; eigentliche N2.7-Funktionsentwicklung im Nexus-Projekt.
+  Red-Queen-Migration selbst abgeschlossen; Wiki und Versionsfreigabe offen.
 
 ## Nächster Schritt – bereits ausgeführtes Cutover-Gate / Abnahme
 
