@@ -212,8 +212,16 @@ def stage_copy(backup: Path, stage: Path, package: Path, receipt: Path, *,
         raise PlanError("Cold backup is not the accepted 1.2.0 installation")
     # Require the database to be present in the independent cold backup.
     initial=tree_manifest(backup)
+    if initial.get(db_name, ("missing",))[0] != "file":
+        raise PlanError("Recorder database is missing from cold backup")
+    # SQLite mode=ro/query_only is not filesystem-read-only for a WAL-mode
+    # database: it can create or mutate WAL/SHM sidecars even without SQL writes.
+    # Never open the verified backup through SQLite. The caller already checks
+    # live metadata; migrate_recorder_copy validates and migrates metadata in
+    # the byte-verified, disposable working copy, with its own collision and
+    # integrity checks. All backup manifests remain strict.
     plan_result=prepare(backup,expected_rq=expected_rq,expected_local=expected_local,
-                        recorder=backup/db_name,approved_stale=approved_stale)
+                        approved_stale=approved_stale)
     if plan_result["status"]!="PLAN_ONLY":
         raise PlanError("Cold migration plan did not pass; review the plan separately")
     if (plan_result["identity"]["entity_ids_total"]!=expected_entity_ids
