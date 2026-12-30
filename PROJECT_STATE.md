@@ -467,6 +467,29 @@ in diesem Red-Queen-Meilenstein.
   Qualifikation und ausdrückliche Versions-/Veröffentlichungsfreigabe
   separat. Produktiver Kandidat weiterhin 2.0.0-dev0.
 
+## NC6A – neue private Nexus-Kataloge (2026-12-30)
+
+- Host Checkout `a5473d40732c005c685112d1c6f968fba76089c0` vollständig:
+  135 Pfade, 0 fehlende/unerwartete Dateien. 229 Python-Tests
+  (223 durchgeführt PASS; 6 optionale Skips auf dem Host).
+  Assistenten-Wrapper scheiterte zunächst an einer Abschlusszeile nach
+  dem JSON des Beleuchtungskatalogs; Katalog-Erstellung selbst erfolgreich.
+  Korrigierter Parser `JSONDecoder.raw_decode`, erneute Ausführung PASS.
+- Neue private Kataloge, alle Registry-Status OK:
+  - Licht, 57 Kandidaten: `53aa8a3c555bc559f02b9c11c903ddc9440355a7a3abc4b2f9cfe565eb3e070a` (nach Erstlauf wiederverwendet)
+  - Cover, 19 Kandidaten/20 Modellöffnungen: `118e8b115b5b681ea038d39041dae22164a65c9702f37438e6ec2fa122766267`
+  - Klima, 20 aktivierte/30 deaktivierte Kandidaten: `fff20c95644c8560c73d07a630bc284cb22b49858656fbadafc677f161467468`
+  - Öffnungskontakte, 121 aktivierte/12 deaktivierte Kandidaten: `792836b692c967f45b68257b5ef0fb4387c7a6f49f94b4b879270f320f71cc60`
+  - Modell-SHA unverändert `e458cfbd3d07de091cce2628345a5f363c85068fa28a189a8eee2be7be74cc0c`.
+- `NEXUS_NAMESPACE_INVENTORY=PASS`, vier Kataloge READY, null
+  Produktivschreibzugriffe/Servicecalls/HA-Neustarts. Neue Kataloge bleiben
+  privat auf dem Host. Nächste Aktion NC6B: alte/neue Kandidaten anhand
+  exakter gemappter Entity-ID und Registry-Identität (inkl. Unique-ID-
+  Migration) vergleichen, Aliasverschiebungen/Metadatendrift als
+  datensparsamen Beleg erfassen. Nicht anhand des Namens zuordnen und
+  alte Aliase nicht blind weiterverwenden. Noch keine neuen Installer
+  und keine Veränderung des aktuellen, funktionierenden Dashboards.
+
 ## Nächster Schritt – bereits ausgeführtes Cutover-Gate / Abnahme
 
 1. Script-Status geprüft: Betreiber-Screenshot bestätigt `unavailable` und
