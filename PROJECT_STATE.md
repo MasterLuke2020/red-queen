@@ -1,8 +1,8 @@
 # Red Queen – Namespace Cleanup – Projektakte / Chat-Handover
 
 **Stand:** 2026-12-30
-**Arbeitsbranch:** `namespace-cleanup` (nicht produktiv, nicht veröffentlichen)
-**Meilenstein:** NC4A – erster freigegebener Host-Cutover vor Aktivierung blockiert; API wiederhergestellt. WAL-Fehler reproduziert und Staging korrigiert (147 Tests); reale Offline-Wiederholungsprüfung bestanden; erneuter Cutover im unveränderten freigegebenen Umfang bereit. Produktiv weiterhin Ausgangsstand; 2.0.0-dev0 unveröffentlicht.
+**Arbeitsbranch:** `namespace-cleanup` (Kandidat in privater HA-Produktion installiert; nicht veröffentlichen)
+**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. INFO-Startmarker fehlt; praktische Laufzeit-/Historien-/Nexus-Abnahme offen. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
 **Veröffentlichter Ausgangsstand:** Red Queen 1.2.0, Git-Commit
 `bac67c3f2d8650e04236cb0ee596eedd870059e3` (main zum Startzeitpunkt).
 Der für den produktiven Cutover qualifizierte Integrationsinhalt stammt aus
@@ -343,7 +343,36 @@ in diesem Red-Queen-Meilenstein.
   unveränderten Scope mit frischem verifiziertem Cold Backup.
   Bei abweichendem Live-Preflight blockieren; keine Veröffentlichung.
 
-## Nächster Schritt – Betreiberentscheidung / Cutover-Gate
+## NC4B – produktive Aktivierung erfolgreich (2026-12-30)
+
+- Ausgeführter und gepinnter Commit:
+  `b9180f87e5865417805586b560e921d6f9cae65b`; systemd-Runner Exit 0,
+  Status `PRODUCTION_REVIEW`. Installierter Kandidat 2.0.0-dev0,
+  HA-Core-Image unverändert, HA-API PASS, keine neuen Testcontainer.
+- Frisches unabhängiges Cold Backup: 2750 Einträge; Manifest SHA256
+  `c50f01191685051c88bdca8bed0eaec660e4c093e24f35f0fa979496e53f85a3`.
+  Erhaltene Rückfallpunkte im produktiven Workspace
+  `rq-namespace-cutover-e_848v4s/config-backup` und das originale
+  Konfigurationsverzeichnis `.rq-nc-original-e_848v4s` neben dem
+  aktiven HA-Konfigurationsordner. Nicht löschen oder überschreiben.
+- Reale Offline-Migration im zweiten Cutover: 45 Dateien, 2 Ordner,
+  4 historische Dateien erhalten, 0 aktive Legacy-Referenzen im
+  geprüften Scope, 2403 Registry-Zeilen, 170 Entity-IDs und 295 Unique-IDs
+  umbenannt; Recorder 170 Zustandsmetadaten, 0 Statistikmetadaten,
+  Primärschlüssel erhalten, 0 Messzeilen geändert, quick_check PASS.
+- Nach Aktivierung: 245 Red-Queen-Entitäten, 36 Geräte, 295 betroffene
+  Registry-Zeilen erhalten, 0 wiedererzeugte Legacy-Entity-IDs. Nexus-
+  Dashboard mitmigriert. Das ist noch kein Beleg für alle Live-Zustände.
+- `red_queen_start_marker: false`, `functional_acceptance: PENDING`,
+  `public_release: NOT_PUBLISHED`. INFO-Marker nicht nachgewiesen:
+  HA-Integrationseintrag und aktuelle Zustände, Betriebsfunktionen,
+  Recorder-Historienanzeige und Nexus praktisch prüfen; nicht allein aus
+  der Registry auf funktionsfähige Integration schließen.
+- Keine erneute Installation oder alte Nexus-Installer ausführen;
+  private Nexus-Rebaseline und Wiki erst nach praktischer Abnahme.
+  Öffentliche Version/Freigabe bleiben separate Entscheidungen.
+
+## Nächster Schritt – bereits ausgeführtes Cutover-Gate / Abnahme
 
 1. Script-Status geprüft: Betreiber-Screenshot bestätigt `unavailable` und
    `restored: true`. Nur genau den gemeldeten Registry-Eintrag als stale
@@ -353,9 +382,9 @@ in diesem Red-Queen-Meilenstein.
    Sie gilt ausschließlich für diesen geplanten Cutover mit den unten
    genannten Scope-Grenzen, nicht für eine öffentliche Veröffentlichung.
    Erster Versuch vor Aktivierung abgebrochen; API wiederhergestellt.
-   Offline-Wiederholungsprüfung auf erhaltenem Backup PASS. Erneuter
-   Cutover mit WAL-korrigiertem Staging im unveränderten Umfang; die
-   Freigabe ist keine Freigabe zur Veröffentlichung.
+   Offline-Wiederholungsprüfung auf erhaltenem Backup PASS; erneuter
+   Cutover mit WAL-korrigiertem Staging im unveränderten Umfang erfolgreich
+   ausgeführt. Die Freigabe ist keine Freigabe zur Veröffentlichung.
 3. Verifizierten aktuellen Branch-Commit in separatem sauberem Checkout
    materialisieren. Review vor sudo-Ausführung. Bei bestätigtem Stale
    den konkreten Entity-ID-Parameter ergänzen. Runner beabsichtigte
@@ -363,8 +392,8 @@ in diesem Red-Queen-Meilenstein.
    45 Dateiänderungen, 170 Recorder-Zustandsmetadaten. Bei Abweichung
    **vor** produktivem Schreiben blockieren und prüfen.
 4. `--approve-production-cutover` nur nach konkreter Freigabe.
-   Transaktion zur Start-/Rollback-Sicherheit möglichst in kontrollierter
-   SSH-/systemd-run-Sitzung ausführen.
+   Transaktion per systemd-run erfolgreich ausgeführt; Exit 0,
+   produktiver Review offen. Keine weitere Ausführung ohne neue Notwendigkeit.
 5. API-/Registry-Review plus praktische HA-/Nexus-/Historienabnahme;
    keine Erfolgsmeldung ohne tatsächliche Host-Ausgabe und Funktionsprüfung.
    Bei bestätigtem Erfolg private Nexus-Projektakte und Wiki aktualisieren,
@@ -378,7 +407,7 @@ in diesem Red-Queen-Meilenstein.
 | NC1 | Quell- und Site-Inventur, exakte Besitz-/Kollisionsanalyse, private Referenzen geprüft | Host-Inventur und lokale Fremdklassifikation erfolgt |
 | NC2 | Bereinigter Integrationskandidat inkl. neuer Unique-IDs, Events, Attribute, Contract-IDs, Pfade, Stores, Beispiele und aktive Doku; aktualisierte vollständige Tests | Entwurf 2.0.0-dev0; 125 Tests PASS; keine Laufzeitabnahme |
 | NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus nur bei Bedarf; kein PLC-Code verändert | NC3B Runner bereit; NC4A WAL-Fix, 147 lokale Tests; Offline-Host-Requalifikation PASS |
-| NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | Betreiberfreigabe erteilt; erster Cutover vor Aktivierung blockiert/API wiederhergestellt; Offline-Review PASS; erneuter Cutover bereit |
+| NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | Betreiberfreigabe erteilt; erster Cutover vor Aktivierung blockiert/API wiederhergestellt; Offline-Review PASS; erneuter Cutover Exit 0, PRODUCTION_REVIEW; praktische Abnahme offen |
 | NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | offen |
 
 ### Migrationsvertrag
