@@ -455,6 +455,13 @@ in diesem Red-Queen-Meilenstein.
   Kein einfaches Überschreiben des alten Markerhashes oder Rückfall auf
   das alte Dashboard; laufendes Dashboard/Asset müssen für reine
   Kataloginventur nicht erneut installiert werden.
+- Private Nexus-Projektakte auf main aktualisiert: Commit
+  `a5473d40732c005c685112d1c6f968fba76089c0` (ausschließlich PROJECT_STATE.md;
+  135 Pfade/Blob-Hashes aus vollständiger Kandidatenkopie verifiziert,
+  229 Python-Tests inkl. Jinja und 52 Node-Tests PASS). Bestehende
+  Nexus-Quellen/Installer unverändert. Nächste Aktion neue private
+  Licht-/Cover-/Klima-/Öffnungskataloge lesen/erzeugen; anschließend
+  Zuordnung mit lokalem Mapping-Beleg prüfen, keine Rohdaten exportieren.
 - Weiterführend Wiki (Einrichtung, neue Funktionen, grafischer
   Szeneneditor, manuelle YAML-Szenenanlage), öffentliche Release-
   Qualifikation und ausdrückliche Versions-/Veröffentlichungsfreigabe
