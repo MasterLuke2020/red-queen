@@ -2,7 +2,7 @@
 
 **Stand:** 2026-12-30
 **Arbeitsbranch:** `namespace-cleanup` (Kandidat in privater HA-Produktion installiert; nicht veröffentlichen)
-**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. Betreiber meldet erfolgreiche praktische Abnahme einschließlich Nexus-Raffstores (Screenshot); INFO-Startmarker im Runner nicht nachgewiesen. Abschließender Live-Namespace-Audit und Nexus-Rebaseline offen. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
+**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. Betreiber meldet erfolgreiche praktische Abnahme einschließlich Nexus-Raffstores (Screenshot); INFO-Startmarker im Runner nicht nachgewiesen. Live-Registry-/Namespace-Audit PASS; Klassifikation von 43 lexikalischen Treffern und Nexus-Rebaseline offen. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
 **Veröffentlichter Ausgangsstand:** Red Queen 1.2.0, Git-Commit
 `bac67c3f2d8650e04236cb0ee596eedd870059e3` (main zum Startzeitpunkt).
 Der für den produktiven Cutover qualifizierte Integrationsinhalt stammt aus
@@ -400,6 +400,31 @@ in diesem Red-Queen-Meilenstein.
   im privaten Repository und deren Projektregeln vor Entwicklung lesen;
   Nexus-main wurde hierfür noch nicht verändert.
 
+## NC5A – Live-Inventur nach praktischer Abnahme (2026-12-30)
+
+- Tatsächlicher read-only Host-Bericht: `INVENTORY_ONLY`, null
+  Produktionswrites, Servicecalls oder Containerstarts, keine Blocker,
+  keine Review-Hinweise. 1 Red-Queen-Config-Entry, 0 Legacy-Entries.
+  Alle 245 Integrationseinträge ohne Legacy-Token in Unique-ID und
+  Entity-ID; 0 betroffene lokale/fremde IDs, 36 Geräte erhalten;
+  keine doppelten Entity-IDs oder Registry-Keys, keine Zielkollisionen.
+- Alte Integration und alter semantischer Konfigurationsordner nicht
+  vorhanden; neuer Ordner und neue Integration vorhanden.
+  Dashboard und Smart-Living-Stores unter `red_queen.*` vorhanden;
+  alte Store-Keys nicht vorhanden. Smart-Lighting-Editor-Store auf
+  beiden Seiten nicht vorhanden (war auch vor Migration nicht vorhanden).
+- 536 Dateien gescannt, 0 Lesefehler, nicht trunkiert, 43 Dateien mit
+  lexikalischen Legacy-Treffern (782 Vorkommen in HA-Storage, 131 im
+  Red-Queen-Paket). Aus der Summenausgabe allein noch kein Nachweis,
+  dass alle Treffer ausschließlich historische Dateien/Dokumente sind.
+  Keine Treffer in den übrigen gescannten Dateigruppen.
+- Nächste Aktion: Dateipfade datensparsam klassifizieren, historische
+  Storage-Backups/Traces und Paket-Markdown-Dokumentation separat
+  ausweisen, übrige Treffer prüfen; Nexus-Dashboard vor/nach Cutover,
+  aktuelles Asset und installierten N2.6B-Marker gegen private Belege
+  vergleichen. Nur lesend, keine Datenbank öffnen. Alte Installer
+  weiterhin gesperrt bis zur Rebaseline.
+
 ## Nächster Schritt – bereits ausgeführtes Cutover-Gate / Abnahme
 
 1. Script-Status geprüft: Betreiber-Screenshot bestätigt `unavailable` und
@@ -435,7 +460,7 @@ in diesem Red-Queen-Meilenstein.
 | NC2 | Bereinigter Integrationskandidat inkl. neuer Unique-IDs, Events, Attribute, Contract-IDs, Pfade, Stores, Beispiele und aktive Doku; aktualisierte vollständige Tests | Entwurf 2.0.0-dev0; 125 Tests PASS; keine Laufzeitabnahme |
 | NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus nur bei Bedarf; kein PLC-Code verändert | NC3B Runner bereit; NC4A WAL-Fix, 147 lokale Tests; Offline-Host-Requalifikation PASS |
 | NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | Betreiberfreigabe erteilt; erster Cutover vor Aktivierung blockiert/API wiederhergestellt; Offline-Review PASS; erneuter Cutover Exit 0, PRODUCTION_REVIEW; praktische Abnahme betreiberberichtet erfolgreich |
-| NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | NC5A Live-Audit und Nexus-Rebaseline offen |
+| NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | NC5A Registry-/Namespace-Audit PASS, Resttrefferklassifikation und Nexus-Rebaseline offen |
 
 ### Migrationsvertrag
 
