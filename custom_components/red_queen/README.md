@@ -1,63 +1,28 @@
-# Red Queen 1.2.0
+# Red Queen 2.0.0-rc1
 
-Red Queen is a semantic Home Assistant framework. **Red Queen** is the product
-name and `red_queen` is the technical integration domain in 1.2.
-The previous installation used the technical domain `wnhf`.
+This is an unpublished release candidate, not stable production approval.
+Technical domain and services: `red_queen`; semantic configuration:
+`/config/red_queen/`. The last published stable version is 1.2.0.
 
-**Breaking domain change:** New installations use `red_queen`. Existing
-`wnhf` installations must not use a normal in-place HACS update; back up
-and migrate the affected configuration and registries offline first.
-Stable version metadata does not imply publication or site acceptance.
+**Breaking namespace migration:** 1.2 already has the same integration
+domain, but preserved old entity/unique IDs, paths and Store keys. Existing
+installations require a complete verified offline migration; do not update
+the package in place across this boundary. The runtime registry guard is not
+a migration engine. Keep a coherent cold backup and old version.
 
-## Compatibility contracts
+For current instructions visit the repository:
+- [Installation](https://github.com/MasterLuke2020/red-queen/blob/namespace-cleanup/docs/INSTALLATION.md)
+- [2.0 migration and rollback](https://github.com/MasterLuke2020/red-queen/blob/namespace-cleanup/docs/RED_QUEEN_2_0_UPGRADE.md)
+- [Smart Lighting editor and text configuration](https://github.com/MasterLuke2020/red-queen/blob/namespace-cleanup/docs/RED_QUEEN_2_0_SMART_LIGHTING.md)
+- [Release notes](https://github.com/MasterLuke2020/red-queen/blob/namespace-cleanup/docs/RELEASE_NOTES_2.0.0.md)
 
-- Old Home Assistant `entity_id`, `unique_id` and config-entry IDs are
-  deliberately preserved, including historical `wnhf_*` entity IDs.
-  Renaming these IDs in the UI is **not** a side effect of the domain upgrade.
-- Existing house registry/config files remain under the `wnhf/` data directory
-  for compatibility; this is not a second installed integration.
-- Existing `.storage/wnhf.dashboard`, `.storage/wnhf.smart_living` and
-  any already-created Smart Lighting editor state are preserved.
-- New service calls use the `red_queen.*` service domain. Old
-  `wnhf.*` service calls must be migrated in YAML and Lovelace before cutover.
-- RGBW scenes can select eligible Home Assistant light providers; native Red
-  Queen semantic lights use their guarded canonical on/off execution.
+The optional Smart Living configuration is `/config/red_queen/smart_living.yaml`.
+The first successful graphical editor save creates
+`.storage/red_queen.smart_lighting_editor`, whose scene and automation lists
+then take precedence over YAML. Editor saves do not switch lights. Native
+fallback interlocks, quiet mode and manual pause retain their existing
+behavior. Do not enable overlapping schedules without supervised handover.
 
-## Outdoor lighting handover
-
-Existing Home Assistant fallback automations stay enabled until a supervised
-handover. New Red Queen rules are opt-in and default to disabled.
-
-For sites with existing overlapping automations, configure their actual entity
-IDs and guarded lights in the local `wnhf/smart_living.yaml` before enabling
-native Red Queen rules, for example:
-
-```yaml
-fallback_interlocks:
-  automation.example_outdoor_on:
-    - light.example_outdoor
-  automation.example_outdoor_off:
-    - light.example_outdoor
-```
-
-A configured fallback that is on, missing, unknown or unavailable blocks
-overlapping native scene dispatch. Only an explicit off state releases that
-interlock. Display-name changes do not affect it; entity ID changes require
-updating the configuration. Fresh installations without fallback automations
-can omit this optional mapping. Red Queen never toggles the fallback itself.
-
-Previously selected direct lights keep their registry binding while providers
-start; actual dispatch still requires an available and eligible light.
-Installing 1.2 does not automatically enable new external light rules.
-
-## Acceptance status
-
-Offline site backup staging, 245 Red Queen entity identities and 36 device
-identities, rollback-copy consistency, isolated scoped Home Assistant boot,
-dashboard/Smart Living storage checks and synthetic scheduler tests were
-successful on 2026-11-09. The scoped boot excluded other integrations and
-does not establish physical device operation or full site compatibility.
-
-See `docs/RED_QUEEN_1_2_SITE_STAGING.md`,
-`docs/RELEASE_NOTES_1.2.0-rc1.md` and
-`docs/RED_QUEEN_1_2_CUTOVER_CHECKLIST.md` in the repository root.
+Bundled older reference/qualification documents are historical: earlier
+technical identifiers, API examples and release metadata refer only to
+their respective versions.

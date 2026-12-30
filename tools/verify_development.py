@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Branch-only checks while the immutable stable 1.0.0 verifier is preserved.
+"""Checks the unpublished 2.0 release candidate.
 
-This verifies namespace-cleanup development metadata, not production qualification.
+This verifies candidate metadata and source, not a live HA qualification.
 """
 from __future__ import annotations
 
@@ -50,39 +50,39 @@ manifest = json.loads(
 )
 if manifest.get("domain") != "red_queen":
     fail("Technical domain must be red_queen")
-if manifest.get("version") != "2.0.0-dev0":
-    fail("Namespace draft manifest version must be 2.0.0-dev0")
+if manifest.get("version") != "2.0.0-rc1":
+    fail("Namespace candidate manifest version must be 2.0.0-rc1")
 release = json.loads(
     (ROOT / "custom_components" / "red_queen" / "RELEASE.json").read_text(encoding="utf-8")
 )
 if release.get("version") != manifest.get("version"):
     fail("Manifest and release metadata versions must match")
-if "candidate" not in release or release["candidate"] is not None:
-    fail("Development metadata must not advertise a release candidate")
+if release.get("candidate") != "rc1":
+    fail("Candidate metadata must identify rc1")
 if release.get("technical_domain") != manifest.get("domain"):
     fail("Release technical domain must match manifest")
 if release.get("canonical_execution_service") != "red_queen.execution_execute":
     fail("Canonical execution service must use the new domain")
 if (release.get("channel"), release.get("phase"), release.get("candidate_status")) != (
-    "development", "namespace_cleanup", "not_qualified",
+    "release_candidate", "rc", "not_qualified",
 ):
-    fail("Namespace draft requires consistent development metadata")
+    fail("Namespace candidate requires consistent pre-release metadata")
 declared_services = yaml.safe_load(
     (ROOT / "custom_components" / "red_queen" / "services.yaml").read_text()
 )
 if release.get("home_assistant_service_count") != len(declared_services) or len(declared_services) != 74:
     fail("Red Queen 1.2 requires 74 declared Home Assistant services")
 runtime_constants = (ROOT / "custom_components" / "red_queen" / "const.py").read_text(encoding="utf-8")
-if 'VERSION = "2.0.0-dev0"' not in runtime_constants:
+if 'VERSION = "2.0.0-rc1"' not in runtime_constants:
     fail("Runtime and manifest versions must match")
 for name, expected_value in (
-    ("RELEASE_CHANNEL", "development"),
-    ("RELEASE_PHASE", "namespace_cleanup"),
+    ("RELEASE_CHANNEL", "release_candidate"),
+    ("RELEASE_PHASE", "rc"),
 ):
     if f'{name} = "{expected_value}"' not in runtime_constants:
         fail(f"Runtime release contract mismatch: {name}")
-if "RELEASE_CANDIDATE = None" not in runtime_constants:
-    fail("Development runtime must not advertise a release candidate")
+if 'RELEASE_CANDIDATE = "rc1"' not in runtime_constants:
+    fail("Runtime candidate does not match rc1")
 
 profile_source = (
     ROOT / "custom_components" / "red_queen" / "release_candidate.py"
@@ -140,10 +140,10 @@ if result.returncode != 0:
     fail("Git whitespace: " + result.stdout + result.stderr)
 
 if ERRORS:
-    print("Red Queen namespace draft source verification FAILED")
+    print("Red Queen 2.0 RC1 source verification FAILED")
     for error in ERRORS:
         print("- " + error)
     sys.exit(1)
 
-print("Red Queen namespace draft source verification PASS")
+print("Red Queen 2.0 RC1 source verification PASS")
 print("NOTE: This is NOT a stable-release qualification")

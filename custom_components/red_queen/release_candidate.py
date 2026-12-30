@@ -31,7 +31,7 @@ from .release_scope import ReleaseScopeManager
 
 
 class ReleaseProfile:
-    """Immutable product metadata for the Red Queen 1.2 release line."""
+    """Immutable product metadata for the Red Queen 2.0 release line."""
 
     VERSION = "3.1-rc12"
     CHANNEL = RELEASE_CHANNEL
@@ -303,13 +303,13 @@ class ReleaseProfile:
                 "policies": MINIMUM_POLICY_SCHEMA_VERSION,
             },
             "instructions": [
-                "Development package: do not install or publish before the namespace migration is qualified.",
-                "Use PROJECT_STATE.md and the namespace migration contract in an operator-approved maintenance window.",
+                "Release candidate: not a published stable release; do not install without site qualification.",
+                "Use docs/RED_QUEEN_2_0_UPGRADE.md and an operator-approved maintenance window.",
                 "Create and restore-test a consistent cold backup including the Recorder database and the exact installed 1.2.0 package.",
                 "Stop Home Assistant before changing packages, configuration or persistent storage.",
                 "Migrate entity IDs, unique IDs, references, data directory and Store keys as one validated transaction.",
                 "Keep config-entry, entity-registry and device-registry record identities, hardware bindings and semantic object IDs.",
-                "Install only custom_components/red_queen; do not use an automatic in-place marketplace update.",
+                "Install only custom_components/red_queen; a package-only Marketplace update is not a migration.",
                 "Verify that history, services, interlocks, dashboards and registry identities are preserved.",
                 "If any gate fails, stop Home Assistant and restore the coherent 1.2.0 backup.",
             ],

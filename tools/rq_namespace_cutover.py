@@ -27,15 +27,15 @@ try:
     from .rq_namespace_audit import audit, registry
     from .rq_namespace_plan import prepare, identity_plan, PlanError
     from .rq_namespace_stage import (stage_copy, tree_manifest, manifest_digest,
-                                      checked_cp, validate_package, separate)
+                                      checked_cp, validate_package, separate, VERSION)
 except ImportError:
     from rq_namespace_audit import audit, registry
     from rq_namespace_plan import prepare, identity_plan, PlanError
     from rq_namespace_stage import (stage_copy, tree_manifest, manifest_digest,
-                                     checked_cp, validate_package, separate)
+                                     checked_cp, validate_package, separate, VERSION)
 
 OLD_CORE = "2026.12.0"
-START_MARKER = "Red Queen 2.0.0-dev0 started via config entry"
+START_MARKER = f"Red Queen {VERSION} started via config entry"
 SETUP_REFUSAL = "Red Queen namespace migration required; refusing setup"
 
 
@@ -350,7 +350,7 @@ def main() -> int:
                           "functional_acceptance":"PENDING",
                           "cold_backup":str(backup),"original_config":str(original),
                           "workspace":str(workspace),"ha_image_unchanged":True,
-                          "production_version":"2.0.0-dev0",
+                          "production_version":VERSION,
                           "new_test_containers":0,"public_release":"NOT_PUBLISHED"},indent=2),flush=True)
         return 0
     except (Exception,KeyboardInterrupt) as exc:

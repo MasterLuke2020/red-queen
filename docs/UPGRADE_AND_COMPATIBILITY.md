@@ -1,29 +1,19 @@
-# Upgrade and Compatibility
+# Upgrade and compatibility
 
-## Stable identity retained from WNHF
+**2.0 is a breaking namespace migration, not an ordinary in-place update.**
 
-Red Queen 1.0 keeps these technical identities unchanged:
+- Current planned integration domain and service namespace: `red_queen`.
+- Semantic/persistent path: `/config/red_queen`.
+- New generated unique-ID prefix: `red_queen_`.
+- Canonical service: `red_queen.execution_execute` (API 1.0).
+- Previous 1.2 uses the same service domain but legacy entity IDs and stores.
+  Previous 1.0/1.1 uses the legacy integration domain.
 
-- integration domain: `wnhf`;
-- service namespace: `wnhf.*`;
-- configuration/persistence root: `/config/wnhf`;
-- existing entity unique IDs;
-- persistent canonical qualification evidence.
+Follow the [complete 2.0 guide](RED_QUEEN_2_0_UPGRADE.md) for verified 1.2
+installations; take and preserve a consistent cold backup. Do not use
+automatic HACS/Marketplace upgrading. The [installation guide](INSTALLATION.md)
+covers fresh installations. [Release notes](RELEASE_NOTES_2.0.0.md) explain
+scope and qualifications.
 
-The public product name is Red Queen; WNHF is retained only where technical or historical compatibility requires it.
-
-## Minimum schema metadata
-
-RC1 reports minimum registry, decision and policy schema version `1.0` and `migration_required: false` for the verified baseline.
-
-## Canonical vs legacy execution
-
-New automations should use `wnhf.execution_execute`. Existing uses of `wnhf.execute` are a legacy compatibility path. Migration requires an intentional mapping from Decision ID semantics to canonical `action_id` + `target`; it is not a simple parameter rename.
-
-## Upgrade practice during RC
-
-For RC testing, use complete integration-directory replacement rather than mixing files from different work packages/candidates. Preserve `/config/wnhf` unless an explicit migration document says otherwise.
-
-## Version line
-
-The development lineage reached WNHF 1.27.0. The public release line restarts with semantic versioning at Red Queen `1.0.0-rc1`, followed by another RC only if defects require one, and then `1.0.0` when the candidate is accepted as stable.
+Older versions and their documentation remain available through their
+published Git tags. Their instructions apply only to those versions.

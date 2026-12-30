@@ -18,6 +18,8 @@ permissions:
 
 jobs:
   upgrade-previous-installation:
+    # Only the historical branch contains the matching 1.2 runtime contract.
+    if: github.ref_name == 'feature/1.2.0-domain-identity-migration' || github.head_ref == 'feature/1.2.0-domain-identity-migration'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

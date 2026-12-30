@@ -1,5 +1,7 @@
 # Red Queen Release Process
 
+> **Historical release reference.** Current 2.0 release preparation is documented in [docs/RELEASE_STATUS.md](docs/RELEASE_STATUS.md) and [docs/RED_QUEEN_2_0_UPGRADE.md](docs/RED_QUEEN_2_0_UPGRADE.md). Do not execute older deployment instructions on 2.0.
+
 ## Current state
 
 `1.0.0-rc1` is LIVE VERIFIED and frozen. The exact verified runtime source is stored under `custom_components/wnhf` in this repository preparation snapshot.

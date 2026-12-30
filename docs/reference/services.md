@@ -1,5 +1,7 @@
 # Service Reference
 
+> Historical RC1 reference. Current 2.0 uses `red_queen.*`; consult [current service definitions](../../custom_components/red_queen/services.yaml) and `red_queen.public_api`.
+
 Red Queen RC1 registers **66** services under the technical `wnhf` domain. Classification is taken from the RC1 `ReleaseProfile` source.
 
 ## Stable public

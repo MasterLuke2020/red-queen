@@ -1,5 +1,7 @@
 # Red Queen 1.2 — Haus-Staging und Wiederherstellungsprobe
 
+> **Historical, version-specific reference.** For current 2.0 installation, paths and safety gates use the [2.0 documentation](README.md). Do not apply older commands or IDs to 2.0.
+
 **Status: Entwicklungswerkzeug, keine Produktionsfreigabe.**
 Stand 09.11.2026. Productive \`wnhf\` / Red Queen 1.1.0 and the two
 enabled Home Assistant outdoor-light automations remain unchanged.

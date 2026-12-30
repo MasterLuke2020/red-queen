@@ -1,5 +1,7 @@
 # Operations
 
+> **Historical, version-specific reference.** For current 2.0 installation, paths and safety gates use the [2.0 documentation](README.md). Do not apply older commands or IDs to 2.0.
+
 ## Primary health check
 
 Use the stable service:

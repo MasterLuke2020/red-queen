@@ -1,5 +1,7 @@
 # Diagnostics and Health
 
+> **Historical, version-specific reference.** For current 2.0 installation, paths and safety gates use the [2.0 documentation](README.md). Do not apply older commands or IDs to 2.0.
+
 ## System Status API
 
 Stable service: `wnhf.system_status`  

@@ -1,5 +1,7 @@
 # Red Queen 1.0.0-rc10 — Installation and live qualification
 
+> **Historical release reference.** Current 2.0 release preparation is documented in [docs/RELEASE_STATUS.md](docs/RELEASE_STATUS.md) and [docs/RED_QUEEN_2_0_UPGRADE.md](docs/RED_QUEEN_2_0_UPGRADE.md). Do not execute older deployment instructions on 2.0.
+
 Status: static verification and reference-installation live qualification required
 for WP-4.7.16.0.
 

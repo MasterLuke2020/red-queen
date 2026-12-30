@@ -2,7 +2,7 @@
 
 **Stand:** 2026-12-30
 **Arbeitsbranch:** `namespace-cleanup` (Kandidat in privater HA-Produktion installiert; nicht veröffentlichen)
-**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. Betreiber meldet erfolgreiche praktische Abnahme einschließlich Nexus-Raffstores (Screenshot); INFO-Startmarker im Runner nicht nachgewiesen. Live-Registry-/Namespace-Audit und Restreferenzklassifikation PASS: keine aktiven Legacy-Referenzen im geprüften Scope. Nexus-Baseline verifiziert, alle vier Kataloge und remappte Öffnungs-Laufzeitreview auf dem Host bestätigt. Privates WeidnerHome-Wiki auf GitHub aktualisiert; Host-Wiki-Synchronisation erfolgreich bestätigt. Öffentliche Dokumentation, Release-Qualifikation und endgültige Release-Entscheidung offen. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
+**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. Betreiber meldet erfolgreiche praktische Abnahme einschließlich Nexus-Raffstores (Screenshot); INFO-Startmarker im Runner nicht nachgewiesen. Live-Registry-/Namespace-Audit und Restreferenzklassifikation PASS: keine aktiven Legacy-Referenzen im geprüften Scope. Nexus-Baseline verifiziert, alle vier Kataloge und remappte Öffnungs-Laufzeitreview auf dem Host bestätigt. Privates WeidnerHome-Wiki auf GitHub aktualisiert; Host-Wiki-Synchronisation erfolgreich bestätigt. Öffentliche 2.0-Dokumentation und RC1-Vorbereitung NC8 erfolgt; exakte Remote-/CI-Qualifikation und endgültige Stable-Entscheidung offen. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
 **Veröffentlichter Ausgangsstand:** Red Queen 1.2.0, Git-Commit
 `bac67c3f2d8650e04236cb0ee596eedd870059e3` (main zum Startzeitpunkt).
 Der für den produktiven Cutover qualifizierte Integrationsinhalt stammt aus
@@ -562,6 +562,39 @@ in diesem Red-Queen-Meilenstein.
   Qualifikation, endgültige Zielversion und ausdrückliche
   Veröffentlichungsfreigabe bleiben getrennte nächste Schritte.
   Nexus N2.7 ist ein eigenständiges Folgeprojekt auf der neuen Baseline.
+
+## NC8 – öffentliche Release-Vorbereitung (2026-12-30)
+
+- Freigabe zur Vorbereitung, keine Freigabe zur Veröffentlichung oder erneuten
+  produktiven Installation. Versionsziel 2.0.0 wegen Breaking Namespace;
+  präzise Kandidatenmarkierung `2.0.0-rc1` (channel release_candidate,
+  phase rc, candidate rc1, candidate_status not_qualified). Produktiver
+  HA bleibt 2.0.0-dev0. Public stable bleibt 1.2.0.
+- Basis `a04deeb43f1f5d4e9697906cad5b8c314da2ce97`: vollständige
+  GitHub-Pfad-/Blobprüfung (391 Dateien, 196 Integration), 147 Tests PASS.
+  RC1 Runtime-Änderungen ausschließlich Versions-/Release-Metadaten und
+  Upgrade-Diagnose-Hinweise; keine Änderung an physischer Dispatch-Logik.
+- Öffentliche 2.0-Installation, Migration/Rollback, GUI-/YAML-/JSON-Szenen,
+  Release Notes, aktueller Doku-Index und historische Warnhinweise erstellt.
+  Generische Beispiel-IDs und keine fremden Site-Parameter; eingeschränkter
+  Scope des bisherigen Docker-/SQLite-Cutovers ausdrücklich dokumentiert.
+  Historische 1.2-Domain-CI nicht gegen den neuen Namespace ausführen.
+- 148 synthetische Tests PASS einschließlich neuem Vollpaket-Staging des
+  tatsächlichen RC-Integrationsinhalts (196 Dateien) an einer künstlichen
+  Cold-Backup-/SQLite-Konfiguration. Der Test startet keinen HA-Container
+  und schreibt nie produktive Daten. Alte 1.2-Tools bleiben versionsgebunden.
+- `tools/build_2_0_rc.py` erstellt reproduzierbares Git-Archiv, prüft alle
+  Paketpfade/Bytes gegen den Git-Commit, erzeugt SHA-256 und Receipt.
+  `.github/workflows/rc-2.0.0.yml` baut nur Artefakte (kein Tag/Release,
+  keine HA-Testcontainer); exakten Remote-Commit und CI-Ergebnis prüfen.
+- Nächste Schritte: `docs/RED_QUEEN_2_0_RELEASE_GATE.md`. Nach exakter
+  Kandidatenprüfung Entscheidung zur finalen 2.0.0-Metadaten-/Paketfreeze;
+  keine neue Live-/Marketplace-Qualifikation behaupten. Vor main/Tag
+  öffentlichen Baum auf private Site-Details prüfen, finale Version,
+  Prüfsummen, Doku und Freigabe separat festhalten.
+  Für den historischen produktiven NC4B-Cutover weiterhin ausschließlich
+  den dafür freigegebenen dev0-Commit verwenden; nicht erneut auftreten
+  lassen durch einen Lauf des aktualisierten RC1-Stagingtools.
 
 ## Nächster Schritt – bereits ausgeführtes Cutover-Gate / Abnahme
 

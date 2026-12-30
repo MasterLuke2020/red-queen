@@ -1,5 +1,7 @@
 # Red Queen 1.2 — sichere Übergangslösung für den Abend
 
+> **Historical, version-specific reference.** For current 2.0 installation, paths and safety gates use the [2.0 documentation](README.md). Do not apply older commands or IDs to 2.0.
+
 **Status:** Manuell einzurichtende HA-Automationen, standardmäßig deaktiviert.
 **Kompatibilität:** Produktive Red Queen **1.1.0**. Kein Domain-Wechsel,
 kein HACS-Upgrade, keine WAGO-Änderung nötig.

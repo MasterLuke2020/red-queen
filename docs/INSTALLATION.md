@@ -1,53 +1,51 @@
-# Installation and Lifecycle
+# Installation and lifecycle — Red Queen 2.0
 
-## Home Assistant custom integration
+The 2.0 line is currently a release candidate, not a published stable
+release. Until publication use the [1.2.0 release](https://github.com/MasterLuke2020/red-queen/releases/tag/v1.2.0)
+and its matching documentation for production systems.
 
-Technical domain: `wnhf`
+## Fresh installation (2.0 release line)
 
-Expected integration directory inside the Home Assistant configuration tree:
+Use only the `red_queen` integration:
 
-```text
-/config/custom_components/wnhf/
-```
+- Package: `/config/custom_components/red_queen/`.
+- Data: `/config/red_queen/`.
+- Services: `red_queen.*`.
+- One Red Queen config entry. Never install two competing domains.
 
-For the verified Docker installation used during RC1 development, the host-side path was:
+After the stable release is explicitly published, select that version of
+the repository in HACS/Marketplace (subject to availability and compatibility)
+or use the verified manual installation archive. A manual installation
+requires copying the **complete** integration directory into the HA
+configuration tree, after stopping HA and taking a consistent backup.
+Do not mix files or overwrite a previous installation's data path.
+For a fresh installation there must be no conflicting prior Red Queen or
+legacy data/registry identity; if one exists, use the upgrade guide.
 
-```text
-/opt/homeassistant/config/custom_components/wnhf/
-```
+Start HA and use **Settings → Devices & services → Add integration → Red Queen**.
+Select **Configure** to commission room/semantic objects. The integration
+can initialize a managed registry from HA areas/floors; existing manual
+registries are not silently adopted. Check logs, config-entry state,
+registry validation and source availability. See [configuration](CONFIGURATION.md)
+and [Smart Lighting](RED_QUEEN_2_0_SMART_LIGHTING.md).
 
-## Single-instance config entry
+## Existing installations
 
-The config flow allows one Red Queen config entry. Legacy `configuration.yaml` presence can be imported into that config entry; the public integration title is **Red Queen**.
+Red Queen 1.2.0 already uses the same integration domain but has different
+persistent IDs and paths. **Do not install 2.0 over it in place.** Use the
+[2.0 migration and rollback guide](RED_QUEEN_2_0_UPGRADE.md). Original
+1.0/1.1 installations first need the earlier domain migration to 1.2.0.
+Disable automatic updates across the boundary.
 
-## Full replace upgrade procedure
+## Runtime lifecycle
 
-For development/RC replacement, the verified process is to stop Home Assistant, replace the complete `custom_components/wnhf` directory, remove stale `__pycache__` directories and start Home Assistant again.
+Before engine/service registration an existing config-entry registry is
+checked for compatible ownership and unique-ID prefixes. Runtime then loads
+semantic data, discovers providers, initializes Smart Living and registers
+the native platforms/dashboard. Invalid source state is diagnosed or
+blocked rather than treated as a successful physical command. Automation
+listeners are armed after setup; no ON event is replayed at startup.
 
-Example for the verified Docker layout:
-
-```bash
-docker stop homeassistant
-rm -rf /opt/homeassistant/config/custom_components/wnhf
-# copy the complete wnhf directory from the release archive
-find /opt/homeassistant/config/custom_components/wnhf -type d -name "__pycache__" -prune -exec rm -rf {} +
-docker start homeassistant
-```
-
-## Startup lifecycle
-
-On config-entry setup Red Queen:
-
-1. prepares runtime services and persistent stores;
-2. discovers providers;
-3. loads the semantic registry;
-4. falls back to recovery/safe mode if registry loading fails;
-5. registers services and entity platforms;
-6. schedules a delayed non-destructive registry validation;
-7. exposes runtime diagnostics and release metadata.
-
-## Unload/reload lifecycle
-
-Config-entry unload removes the registered Red Queen services, cancels a still-pending startup validation callback, unloads provider discovery and drops the in-memory engine. A reload therefore creates a fresh runtime engine while persistent qualification evidence remains on disk.
-
-This behavior was live-verified before RC1 release packaging.
+Reloading the entry removes/re-registers listeners and rebuilds runtime
+state from the active configuration and Store. Editor saves do not switch
+lights. A full package update requires the normal supervised HA restart.

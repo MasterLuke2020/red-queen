@@ -55,23 +55,23 @@ class DomainPackageTests(unittest.TestCase):
             self.assertNotIn("custom_components.wnhf", source)
             self.assertIn("custom_components.red_queen", source)
 
-    def test_development_release_metadata_is_consistent(self) -> None:
+    def test_release_candidate_metadata_is_consistent(self) -> None:
         manifest = json.loads((PKG / "manifest.json").read_text(encoding="utf-8"))
         release = json.loads((PKG / "RELEASE.json").read_text(encoding="utf-8"))
         const = (PKG / "const.py").read_text(encoding="utf-8")
-        self.assertEqual(manifest["version"], "2.0.0-dev0")
+        self.assertEqual(manifest["version"], "2.0.0-rc1")
         self.assertEqual(manifest["domain"], "red_queen")
         self.assertEqual(release["version"], manifest["version"])
-        self.assertIsNone(release["candidate"])
+        self.assertEqual(release["candidate"], "rc1")
         self.assertEqual(release["technical_domain"], "red_queen")
         self.assertEqual(release["canonical_execution_service"],
                          "red_queen.execution_execute")
         self.assertEqual(release["candidate_status"], "not_qualified")
         self.assertEqual(release["home_assistant_service_count"], 74)
-        self.assertIn('VERSION = "2.0.0-dev0"', const)
-        self.assertIn('RELEASE_CHANNEL = "development"', const)
-        self.assertIn('RELEASE_PHASE = "namespace_cleanup"', const)
-        self.assertIn('RELEASE_CANDIDATE = None', const)
+        self.assertIn('VERSION = "2.0.0-rc1"', const)
+        self.assertIn('RELEASE_CHANNEL = "release_candidate"', const)
+        self.assertIn('RELEASE_PHASE = "rc"', const)
+        self.assertIn('RELEASE_CANDIDATE = "rc1"', const)
 
     def test_release_profiles_advertise_real_services_and_safe_migration(self) -> None:
         # Load only the pure release modules, deliberately bypassing the
@@ -92,20 +92,20 @@ class DomainPackageTests(unittest.TestCase):
                 if key == module_name or key.startswith(module_name + "."):
                     del sys.modules[key]
 
-        self.assertEqual(info["framework"]["version"], "2.0.0-dev0")
-        self.assertEqual(info["framework"]["channel"], "development")
-        self.assertEqual(info["framework"]["phase"], "namespace_cleanup")
-        self.assertIsNone(info["framework"]["candidate"])
-        self.assertEqual(info["framework"]["phase_name"], "Namespace Cleanup (development)")
+        self.assertEqual(info["framework"]["version"], "2.0.0-rc1")
+        self.assertEqual(info["framework"]["channel"], "release_candidate")
+        self.assertEqual(info["framework"]["phase"], "rc")
+        self.assertEqual(info["framework"]["candidate"], "rc1")
+        self.assertEqual(info["framework"]["phase_name"], "Release Candidate rc1")
         self.assertTrue(info["compatibility"]["migration_required"])
         self.assertEqual(info["canonical_execution"]["service"], "red_queen.execution_execute")
         self.assertEqual(info["legacy_execution"]["service"], "red_queen.execute")
         self.assertEqual(info["release_policy"]["canonical_execution_entry"],
                          "red_queen.execution_execute")
 
-        self.assertEqual((scope["channel"], scope["phase"]), ("development", "namespace_cleanup"))
+        self.assertEqual((scope["channel"], scope["phase"]), ("release_candidate", "rc"))
         self.assertEqual((api["release_channel"], api["release_phase"]),
-                         ("development", "namespace_cleanup"))
+                         ("release_candidate", "rc"))
         self.assertEqual(api["policy"]["productive_execution_entry"],
                          "red_queen.execution_execute")
         self.assertEqual(api["policy"]["legacy_execution_entry"], "red_queen.execute")
@@ -127,13 +127,13 @@ class DomainPackageTests(unittest.TestCase):
         self.assertTrue(api["classification_summary"]["complete"])
 
         self.assertEqual((upgrade["release_channel"], upgrade["release_phase"]),
-                         ("development", "namespace_cleanup"))
+                         ("release_candidate", "rc"))
         self.assertTrue(upgrade["migration_required"])
         self.assertTrue(upgrade["restart_required_after_install"])
         self.assertEqual(upgrade["configuration"]["custom_configuration_path"],
                          "/config/red_queen")   # Data path changes in the coordinated migration.
         instructions = " ".join(upgrade["instructions"])
-        self.assertIn("PROJECT_STATE.md", instructions)
+        self.assertIn("docs/RED_QUEEN_2_0_UPGRADE.md", instructions)
         self.assertIn("custom_components/red_queen", instructions)
         self.assertIn("stop home assistant", instructions.lower())
         self.assertNotIn("Replace only custom_components/wnhf", instructions)

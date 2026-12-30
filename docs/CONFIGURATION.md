@@ -1,6 +1,6 @@
 # Configuration
 
-Red Queen keeps its installation namespace under `/config/wnhf` for compatibility.
+Red Queen 2.0 uses `/config/red_queen`. Existing 1.2 installations must first follow the [offline upgrade guide](RED_QUEEN_2_0_UPGRADE.md). See the [Smart Lighting guide](RED_QUEEN_2_0_SMART_LIGHTING.md) for scenes and automations.
 
 ## Registry ownership modes
 
@@ -17,7 +17,7 @@ existing manual registry.
 The registry root is:
 
 ```text
-/config/wnhf/house/registry/
+/config/red_queen/house/registry/
 ├── rooms.yaml
 ├── lights.yaml
 ├── covers.yaml
@@ -28,7 +28,7 @@ The registry root is:
 Managed configuration backups are stored below:
 
 ```text
-/config/wnhf/house/configuration_backups/
+/config/red_queen/house/configuration_backups/
 ```
 
 ## Fresh commissioning
@@ -63,7 +63,7 @@ Every managed mutation is rendered as a complete draft bundle and validated thro
 the production registry loader before replacement. Managed writes are staged,
 backed up and rolled back if replacement fails.
 
-`wnhf.configuration_snapshot` exposes mode, registry path, ownership manifest,
+`red_queen.configuration_snapshot` exposes mode, registry path, ownership manifest,
 managed files, hashes, counts and validation state.
 
 ## Rooms
@@ -147,7 +147,7 @@ control irrigation.
 Persistent watering history is stored at:
 
 ```text
-/config/wnhf/plant_care/watering_history.json
+/config/red_queen/plant_care/watering_history.json
 ```
 
 ## Notification targets
@@ -167,18 +167,18 @@ are not accepted as provider-neutral semantic request targets.
 
 ## Rules, policies and decisions
 
-Rules remain under `/config/wnhf/contexts/rules/`, policies under
-`/config/wnhf/policies/`, and decision definitions under `/config/wnhf/decisions/`.
+Rules remain under `/config/red_queen/contexts/rules/`, policies under
+`/config/red_queen/policies/`, and decision definitions under `/config/red_queen/decisions/`.
 
-`wnhf.execution_execute` is the canonical productive execution entry point.
-Decision-ID execution through `wnhf.execute` remains a legacy compatibility path.
+`red_queen.execution_execute` is the canonical productive execution entry point.
+Decision-ID execution through `red_queen.execute` remains a legacy compatibility path.
 
 ## Qualification persistence
 
 Canonical execution evidence is stored at:
 
 ```text
-/config/wnhf/qualification/execution_evidence_store.json
+/config/red_queen/qualification/execution_evidence_store.json
 ```
 
 Qualification evidence is not configuration and should not be hand-edited during

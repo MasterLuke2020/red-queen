@@ -1,5 +1,7 @@
 # Qualification
 
+> **Historical, version-specific reference.** For current 2.0 installation, paths and safety gates use the [2.0 documentation](README.md). Do not apply older commands or IDs to 2.0.
+
 ## Purpose
 
 Qualification is persistent evidence that a canonical execution path has produced hardware-significant verified outcomes. It is deliberately separate from authorization.

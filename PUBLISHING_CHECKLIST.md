@@ -1,5 +1,7 @@
 # Publishing Checklist
 
+> **Historical release reference.** Current 2.0 release preparation is documented in [docs/RELEASE_STATUS.md](docs/RELEASE_STATUS.md) and [docs/RED_QUEEN_2_0_UPGRADE.md](docs/RED_QUEEN_2_0_UPGRADE.md). Do not execute older deployment instructions on 2.0.
+
 ## Stable 1.0 qualification setup
 
 - [x] Start from published and exact-package-qualified RC14.

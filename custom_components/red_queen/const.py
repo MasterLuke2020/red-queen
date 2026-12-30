@@ -7,7 +7,7 @@ PRODUCT_NAME = "Red Queen"
 DEVELOPMENT_NAME = "Red Queen"
 DEVELOPMENT_BASELINE_VERSION = "1.40.0"
 RELEASE_BASELINE = "WP-4.7.20.0"
-VERSION = "2.0.0-dev0"
+VERSION = "2.0.0-rc1"
 
 DATA_ENGINE = "engine"
 
@@ -317,8 +317,8 @@ SERVICE_RELEASE_SCOPE = "release_scope"
 ACTION_RELEASE_SCOPE = "release_scope"
 SIGNAL_RELEASE_SCOPE_UPDATED = "red_queen_release_scope_updated"
 RELEASE_SCOPE_API_VERSION = "1.1"
-RELEASE_CHANNEL = "development"
-RELEASE_PHASE = "namespace_cleanup"
+RELEASE_CHANNEL = "release_candidate"
+RELEASE_PHASE = "rc"
 
 
 # Release Profile - Stage 3.10 / WP-4.7.8.5
@@ -339,7 +339,7 @@ PUBLIC_API_REGISTRY_VERSION = "1.1"
 QUALIFICATION_API_VERSION = "1.1"
 UPGRADE_CHECK_API_VERSION = "1.1"
 # Product release metadata; publication is a separate operator decision.
-RELEASE_CANDIDATE = None
+RELEASE_CANDIDATE = "rc1"
 CANONICAL_EXECUTION_API_VERSION = "1.0"
 CANONICAL_EXECUTION_CONTRACT_VERSION = "2.3-rc11"
 LEGACY_PUBLIC_EXECUTION_API_VERSION = "1.3"

@@ -4,11 +4,12 @@ from pathlib import Path
 import tempfile
 import json
 import sqlite3
+import shutil
 import unittest
 from unittest.mock import patch
 
 from tools.rq_namespace_plan import prepare, PlanError
-from tools.rq_namespace_stage import stage_copy, tree_manifest, validate_yaml_change
+from tools.rq_namespace_stage import stage_copy, tree_manifest, validate_yaml_change, VERSION, PACKAGE_FILES
 from test_rq_namespace_plan import fixture
 
 
@@ -36,7 +37,7 @@ class StageCopyTests(unittest.TestCase):
         (self.backup/"custom_components"/"red_queen"/"old.py").write_text("OLD='wnhf'\n")
         self.package=self.root/"package"
         self.package.mkdir()
-        (self.package/"manifest.json").write_text(json.dumps({"domain":"red_queen","version":"2.0.0-dev0"}))
+        (self.package/"manifest.json").write_text(json.dumps({"domain":"red_queen","version":VERSION}))
         (self.package/"const.py").write_text("DOMAIN='red_queen'\n")
         self.receipt=self.root/"private.json"
         with sqlite3.connect(self.backup/"home-assistant_v2.db") as db:
@@ -84,6 +85,29 @@ class StageCopyTests(unittest.TestCase):
         with sqlite3.connect(self.stage/"home-assistant_v2.db") as db:
             self.assertEqual(db.execute("SELECT metadata_id,entity_id FROM states_meta WHERE metadata_id=10").fetchone(),(10,"light.red_queen_lamp"))
             self.assertEqual(db.execute("SELECT * FROM states").fetchall(),[(100,10,None)])
+
+    def test_complete_real_candidate_package_on_synthetic_backup(self):
+        # Exercise the actual tracked integration, not the two-file fixture.
+        # No HA runtime, Docker, external hardware or site data.
+        package = Path(__file__).resolve().parents[1] / "custom_components" / "red_queen"
+        shutil.rmtree(self.package)
+        shutil.copytree(package, self.package, ignore=shutil.ignore_patterns(
+            "__pycache__", "*.pyc", "*.pyo"))
+        actual = sum(p.is_file() for p in self.package.rglob("*"))
+        self.assertEqual(actual, PACKAGE_FILES)
+        original = tree_manifest(self.backup)
+        result = stage_copy(
+            self.backup, self.stage, self.package, self.receipt,
+            expected_rq=2, expected_local=2, expected_entity_ids=3,
+            expected_unique_ids=4, expected_files=self.plan["file_count"],
+            approved_stale=frozenset())
+        self.assertEqual(result["status"], "STAGE_READY_NOT_INSTALLED")
+        self.assertEqual(tree_manifest(self.backup), original)
+        staged = self.stage / "custom_components" / "red_queen"
+        self.assertEqual(
+            {p.relative_to(staged): p.read_bytes() for p in staged.rglob("*") if p.is_file()},
+            {p.relative_to(self.package): p.read_bytes() for p in self.package.rglob("*") if p.is_file()})
+        self.assertEqual(json.loads((staged / "manifest.json").read_text())["version"], VERSION)
 
     def test_closed_wal_database_backup_is_never_opened(self):
         # HA Recorder uses WAL. A cleanly closed WAL-mode database can have

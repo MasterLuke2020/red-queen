@@ -1,5 +1,7 @@
 # Red Queen 1.2 – Smart Lighting Automation (development)
 
+> **Historical, version-specific reference.** For current 2.0 installation, paths and safety gates use the [2.0 documentation](README.md). Do not apply older commands or IDs to 2.0.
+
 > Status: **development feature branch only**. Not installed in production.
 > The installed Red Queen 1.1.0 and its existing manual scene/messaging
 > safeguards are unchanged. The manifest version remains 1.1.0 until a

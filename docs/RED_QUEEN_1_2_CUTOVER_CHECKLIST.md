@@ -1,5 +1,7 @@
 # Red Queen 1.2 — Site cutover & rollback gates
 
+> **Historical, version-specific reference.** For current 2.0 installation, paths and safety gates use the [2.0 documentation](README.md). Do not apply older commands or IDs to 2.0.
+
 **NOT A DEPLOYMENT SCRIPT.** No production change is authorized by the
 existence of this checklist or by a green development CI run. Complete gates
 in sequence, using local private offline artifacts and explicit operator

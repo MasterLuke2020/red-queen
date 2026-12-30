@@ -103,7 +103,7 @@ class StageTests(unittest.TestCase):
                              for p in self.root.iterdir()))
 
     def test_historical_tool_rejects_namespace_candidate(self):
-        store(self.new_package / "manifest.json", {"domain": "red_queen", "version": "2.0.0-dev0"})
+        store(self.new_package / "manifest.json", {"domain": "red_queen", "version": "2.0.0-rc1"})
         with self.assertRaises(tool.StageError):
             tool.stage(self.source, self.target, self.new_package)
         self.assertFalse(self.target.exists())

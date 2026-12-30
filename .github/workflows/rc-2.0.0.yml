@@ -1,0 +1,44 @@
+name: Red Queen 2.0 RC static and exact-source package
+on:
+  push:
+    branches:
+      - namespace-cleanup
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.ref_name == 'namespace-cleanup'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install offline verifier dependency
+        run: python -m pip install --disable-pip-version-check PyYAML==6.0.2
+      - name: Static and synthetic migration checks (no HA containers)
+        run: |
+          python -B tools/verify_development.py
+          python -B -m unittest discover -s tests -p 'test_*.py'
+          bash -n tools/rq11_ci_ha_smoke.sh
+          bash -n tools/rq12_ci_domain_upgrade_smoke.sh
+      - name: Build exact committed package twice
+        run: |
+          python -B tools/build_2_0_rc.py --out-dir dist
+          python -B tools/build_2_0_rc.py --out-dir "$RUNNER_TEMP/rq20-second-build"
+          cmp dist/red_queen_2.0.0-rc1.zip "$RUNNER_TEMP/rq20-second-build/red_queen_2.0.0-rc1.zip"
+          (cd dist && sha256sum -c red_queen_2.0.0-rc1.zip.sha256)
+      - name: Keep candidate artifact (not a public release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: red-queen-2.0.0-rc1-${{ github.sha }}
+          path: |
+            dist/red_queen_2.0.0-rc1.zip
+            dist/red_queen_2.0.0-rc1.zip.sha256
+            dist/red_queen_2.0.0-rc1.json
+          if-no-files-found: error
+          retention-days: 14

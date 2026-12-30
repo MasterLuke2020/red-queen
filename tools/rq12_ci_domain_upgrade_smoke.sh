@@ -4,6 +4,15 @@ set -Eeuo pipefail
 umask 077
 [[ "$GITHUB_ACTIONS" == "true" ]] || { echo 'CI only, refusing' >&2; exit 2; }
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# This regression tests the historical 1.1 -> 1.2 boundary only.
+# Reject a 2.0 checkout before it starts a container.
+python3 - "$ROOT" <<'PYGUARD'
+import json, sys
+from pathlib import Path
+manifest = json.loads((Path(sys.argv[1]) / "custom_components/red_queen/manifest.json").read_text())
+if manifest.get("version") not in {"1.2.0", "1.2.0-rc1"}:
+    raise SystemExit("Historical 1.2 upgrade regression: use the frozen 1.2 source")
+PYGUARD
 IMAGE="ghcr.io/home-assistant/home-assistant:2026.9.2"
 OLD_SHA="0e254503696f273ca1b6f48cdef1fb716ec4752f"
 WORKDIR="$(mktemp -d /tmp/rq12-domain-ci.XXXXXXXX)"

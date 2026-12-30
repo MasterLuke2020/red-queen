@@ -1,5 +1,7 @@
 # Red Queen 1.2 – Herstellerunabhängige Lichtsteuerung
 
+> **Historical, version-specific reference.** For current 2.0 installation, paths and safety gates use the [2.0 documentation](README.md). Do not apply older commands or IDs to 2.0.
+
 **Status:** Entwicklung, nicht produktiv freigegeben. Kein Zugriff auf echte
 Leuchten oder Hardware während der automatisierten Tests.
 

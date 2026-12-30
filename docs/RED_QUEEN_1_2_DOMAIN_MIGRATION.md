@@ -1,5 +1,7 @@
 # Red Queen 1.2 — technical domain migration, phase 0
 
+> **Historical, version-specific reference.** For current 2.0 installation, paths and safety gates use the [2.0 documentation](README.md). Do not apply older commands or IDs to 2.0.
+
 **State:** Read-only preflight committed on a separate development branch.
 No active integration or configuration has been migrated.
 
