@@ -2,7 +2,7 @@
 
 **Stand:** 2026-12-30
 **Arbeitsbranch:** `namespace-cleanup` (nicht produktiv, nicht veröffentlichen)
-**Meilenstein:** NC2A – Quellcode-Entwurfsstand 2.0.0-dev0 lokal statisch/testqualifiziert; NC1 Host-Inventur abgeschlossen, Fremdentitätsklassifikation offen. Keine Installationsfreigabe.
+**Meilenstein:** NC3A – gemeinsame Migration als lesender Plan vorbereitet. NC1 Host-Inventur und Fremdentitätsklassifikation erfolgt; NC2A Quellcode-Entwurf 2.0.0-dev0 statisch/testqualifiziert. Keine Installationsfreigabe.
 **Veröffentlichter Ausgangsstand:** Red Queen 1.2.0, Git-Commit
 `bac67c3f2d8650e04236cb0ee596eedd870059e3` (main zum Startzeitpunkt).
 Der für den produktiven Cutover qualifizierte Integrationsinhalt stammt aus
@@ -160,40 +160,90 @@ nicht pauschal auf alle remote Branches/versionierten oder späteren Dateien.
   Qualifikation und kein Testcontainer im Haus gestartet. Noch kein neues
   Installationspaket, keine Veröffentlichung oder Produktionsmigration.
 
-## Nächster Schritt – NC1.1 Fremdentitätsklassifikation (read-only)
+## NC1.1 – Fremdentitätsklassifikation (Host-Ausgabe erhalten)
 
-`tools/rq_namespace_foreign.py` gruppiert die Fremdentitäten nach Plattform
-und Config-Entry-Domain. Prüft die hypothetischen Zielkollisionen auch
-unter Einbeziehung der Fremdentitäten; meldet lexikalische Unique-ID-Treffer
-in lokalen YAML-Quellen. Keine Registry-Werte oder Rohkonfiguration werden
-ausgegeben. Eine lexikalische Übereinstimmung ist keine Besitzbestätigung.
+Commit des ausführbaren Klassifikators: `4b31655594cea004ae2fd538017f1bc9a1b2662c`.
+Status CLASSIFICATION_ONLY, keine Produktions-Schreibvorgänge.
+50 fremde Registry-Zeilen, sämtlich lokale HA-Plattformen ohne zugehörigen
+fremden Config-Entry: 5 Automation, 1 Input Boolean, 4 Input Datetime,
+1 Input Select, 2 Script, 37 Template. 46 alte Entity-IDs und 50 alte
+Unique-IDs, null Zielkollisionen (inkl. Fremdentitäten). 48 der 50 Unique-IDs
+lexikalisch in lokalen YAML-Dateien gefunden; ein Input Datetime und ein
+Script benötigen noch Quellnachweis, ggf. aus lokalem Helper-Store oder
+verwaister historischer Registry-Definition. Kein Hinweis auf externe
+Hardwareprovider. 49 nicht-Komponenten-Quelldateien mit Legacy-Token;
+keine Lesefehler. Lokale Paketdateien insbesondere unter dem früheren
+semantischen Paketbaum sowie eine Präsenzsimulation. Exakte private
+Dateiinhalte wurden nicht in Git übernommen.
 
-Auf dem Server den **verifizierten Branch-Commit** separat auschecken:
+**Gesamtziel der Identity-Migration:** 295 Unique-IDs (245 + 50),
+170 Entity-IDs (124 + 46), 36 Red-Queen-Geräte, bestehende Opaque IDs
+und Hardwarezuordnung bleiben erhalten. Die übrigen 121 Red-Queen-Entity-IDs
+werden nicht allein wegen ihrer Zugehörigkeit umbenannt.
+
+## NC3A – lesender Migrationsplan und Recorder-Vertrag
+
+- `tools/rq_namespace_plan.py`: gemeinsame Besitz-/Zielkollisionsprüfung
+  der fremden und eigenen IDs, vorgeschlagene Datei- und Verzeichnisänderungen,
+  syntaktisch strukturiertes JSON/Store-Transformationsmodell (nur in
+  Speicher), Erhalt der Registry-/Config-Entry-/Device-Identitäten,
+  Schutz gegen sensible Schlüssel und ungeklärte Fremdprovider.
+  Template/YAML-Fundstellen sind lexikalische Nachweise, keine automatische
+  Freigabe. Dateiübersicht muss vor der eigentlichen Migration geprüft werden.
+  Die zwei noch offenen lokalen Definitionen werden zusätzlich in nativen
+  Helper-Stores gesucht. Eventuell verbleibende nicht auflösbare Zeilen
+  werden lokal mit Entity-ID (ohne Unique-ID-Wert) gemeldet.
+- Recorder-Metadatenvertrag überprüft anhand des öffentlich zugänglichen
+  HA-Core-Quelltexts am Tag `2026.12.0`: `states_meta.metadata_id`
+  und `statistics_meta.id` sind Primärschlüssel; HA ändert die Textschlüssel
+  `entity_id` bzw. `statistic_id`, sofern die Ziel-ID nicht existiert.
+  Der neue Plan kann die reale SQLite-Datenbank optional mit `mode=ro`
+  und `PRAGMA query_only=ON` auf genau diese Metadaten prüfen. Ein WAL ohne
+  bereits vorhandene SHM-Datei blockiert die Live-Prüfung, damit keine neue
+  Neben-Datei angelegt werden muss. Keine Messwertzeilen werden umgeschrieben.
+- `tools/rq_namespace_recorder.py`: getesteter Offline-Helfer zum
+  kontrollierten Umbenennen der beiden Metadata-Schlüssel in einer
+  unabhängigen, SHA-verifizierten Cold-Backup-Kopie. Transaktion, Kollision,
+  Source-Prüfung, Quick-Check und unveränderte Metadata-PKs. Kein produktives
+  CLI und noch nicht in ein Ausführungswerkzeug integriert. Nicht zugeordnetes
+  historisches State-Material blockiert. Historische Traces und Ereignisse
+  bleiben historische Belege, keine aktiven Referenzen.
+- Tests: 137 Unit-Tests lokal erfolgreich, einschließlich synthetischer
+  Datenbank-Kopie, Transaktions-/Identitäts- und Quellzuordnungsprüfungen.
+
+## Nächster Schritt – NC3A Migrationsvorschau (read-only)
+
+Separaten Checkout des tatsächlichen verifizierten Branch-Commits verwenden:
 
 ```bash
-sudo python3 -B tools/rq_namespace_foreign.py --config /pfad/zur/ha/config --summary
+sudo python3 -B tools/rq_namespace_plan.py \
+  --config /pfad/zur/ha/config \
+  --expect-rq 245 --expect-local 50 \
+  --recorder-read-only /pfad/zur/ha/config/home-assistant_v2.db \
+  --summary
 ```
 
-Die detaillierte Ausgabe ohne `--summary` beinhaltet relative Quellen und
-kann lokal gespeichert werden. Host-Befund noch offen. Nach Eingang
-entscheiden, welche fremden Unique-IDs in lokaler YAML definiert sind,
-welche von einer Integration/einem Gerät geliefert werden und welche
-sicher nur als Entity-ID umbenannt werden können. Nutzerziel bleibt die
-vollständige Bereinigung; kein eigenmächtiges Überschreiben eines
-Provider-Identifikators.
+Der Befehl erzeugt ausschließlich JSON-Ausgabe, keine Änderungen an der
+HA-Konfiguration oder Recorder-Datenbank. Ein kurzer SQLite-Lesezugriff
+verwendet die bestehende Datenbank/ggf. WAL-Infrastruktur. Ausgabe
+einschließlich konkreter Blocker und Datei-/Verzeichnispläne gemeinsam
+prüfen. `PLAN_ONLY` ist **keine Installationsfreigabe**. Bei Datenbank-
+Metadatakollision oder fehlender Quellzuordnung nicht automatisch anwenden.
+Bei noch nicht überprüfbarem DB-Schema/Sidecar Live-Check weglassen und
+auf verifizierter Cold Copy nachholen; keine DB-Mutation im laufenden HA.
 
-Parallel NC3: auf Basis der endgültigen Besitzzuordnung die offline
-Migrationsfunktion, referenzgenaue Transformation, Recorder-Plan und
-vollständige Rückfallprüfung herstellen. Nicht direkt auf Produktion
-anwenden und keine in-place HA-/HACS-Installation des Entwurfs.
+Danach NC3B: Plan auf die tatsächlichen Quellen abstimmen und in eine
+einmalige kontrollierte Offline-Migrations-/Rollback-Transaktion integrieren.
+Keine separate HA-Testumgebung, keine pauschale Git-Synchronisierung der
+privaten Konfiguration. Noch keine Produktivinstallation.
 
 ## Folgeschritte
 
 | Phase | Ergebnis / Abnahmekriterien | Status |
 |---|---|---|
-| NC1 | Quell- und Site-Inventur, exakte Besitz-/Kollisionsanalyse, private Referenzen geprüft | Hauptinventur erfolgt; Fremdklassifikation offen |
+| NC1 | Quell- und Site-Inventur, exakte Besitz-/Kollisionsanalyse, private Referenzen geprüft | Host-Inventur und lokale Fremdklassifikation erfolgt |
 | NC2 | Bereinigter Integrationskandidat inkl. neuer Unique-IDs, Events, Attribute, Contract-IDs, Pfade, Stores, Beispiele und aktive Doku; aktualisierte vollständige Tests | Entwurf 2.0.0-dev0; 125 Tests PASS; keine Laufzeitabnahme |
-| NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus-Änderungen in privatem Repo; kein PLC-Code verändert | offen |
+| NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus nur bei Bedarf; kein PLC-Code verändert | NC3A Plan bereit, 137 Unit-Tests, Host-Plan offen; produktiver Runner offen |
 | NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | offen |
 | NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | offen |
 
