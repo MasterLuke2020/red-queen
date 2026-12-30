@@ -2,7 +2,7 @@
 
 **Stand:** 2026-12-30
 **Arbeitsbranch:** `namespace-cleanup` (Kandidat in privater HA-Produktion installiert; nicht veröffentlichen)
-**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. Betreiber meldet erfolgreiche praktische Abnahme einschließlich Nexus-Raffstores (Screenshot); INFO-Startmarker im Runner nicht nachgewiesen. Live-Registry-/Namespace-Audit und Restreferenzklassifikation PASS: keine aktiven Legacy-Referenzen im geprüften Scope. Nexus-Baseline verifiziert, alle vier Kataloge und remappte Öffnungs-Laufzeitreview auf dem Host bestätigt. Wiki-Aktualisierung und endgültige Release-Entscheidung offen. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
+**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. Betreiber meldet erfolgreiche praktische Abnahme einschließlich Nexus-Raffstores (Screenshot); INFO-Startmarker im Runner nicht nachgewiesen. Live-Registry-/Namespace-Audit und Restreferenzklassifikation PASS: keine aktiven Legacy-Referenzen im geprüften Scope. Nexus-Baseline verifiziert, alle vier Kataloge und remappte Öffnungs-Laufzeitreview auf dem Host bestätigt. Privates WeidnerHome-Wiki auf GitHub aktualisiert; Host-Wiki-Synchronisation noch nicht bestätigt. Öffentliche Dokumentation, Release-Qualifikation und endgültige Release-Entscheidung offen. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
 **Veröffentlichter Ausgangsstand:** Red Queen 1.2.0, Git-Commit
 `bac67c3f2d8650e04236cb0ee596eedd870059e3` (main zum Startzeitpunkt).
 Der für den produktiven Cutover qualifizierte Integrationsinhalt stammt aus
@@ -532,7 +532,34 @@ in diesem Red-Queen-Meilenstein.
   durch lesenden Generator bestätigt; keine echte Hauszustandsvorlage
   ausgewertet, keine IDs an Chat, keine Geräteaktion/Installation.
   Eigentliche N2.7-Funktionsentwicklung im Nexus-Projekt auf neuer Baseline.
-  Red-Queen-Migration selbst abgeschlossen; Wiki und Versionsfreigabe offen.
+  Red-Queen-Migration selbst abgeschlossen; private Wiki-Dokumentation siehe NC7, öffentliche Release-Qualifikation und Versionsfreigabe offen.
+
+## NC7 – Abschluss der privaten Dokumentation und Nexus-Handover (2026-12-30)
+
+- Private Nexus-Projektakte auf main aktualisiert, Commit
+  `75a7fc9535fd88d0625d382e8bb17c961e0a4ae7`, nur Dokumentation,
+  vollständige frische Git-Kopie (136 Pfade/Blob-Hashes) geprüft;
+  230 Python-Tests inklusive Jinja und 52 Node-Tests PASS. Host-Abnahme
+  des vorherigen funktional identischen Kandidaten dokumentiert.
+- Privates WeidnerHome-DokuWiki auf GitHub main aktualisiert, Commit
+  `3aa9b1143d1fb954cc43b5d8fdba19f7a6dc60a6`: neun Seiten einschließlich
+  Übersichtsseiten, aktuellem Namespace-Migrations-/Rückfallnachweis,
+  Einrichtung, Smart Living, Beleuchtungsautomatik und ausführlicher
+  Szenenpflege über grafischen Editor oder Textdateien (YAML und
+  kontrollierte JSON-Store-Bearbeitung). Historische 1.2-Abnahme erhalten.
+  Pfade/Funktionsverträge gegen tatsächlich installierten Commit geprüft,
+  12 YAML-, 2 JSON- und 6 Bash-Beispiele syntaktisch validiert,
+  keine Beispielbefehle auf Produktion ausgeführt. Alle neun Remote-
+  Dateien exakt verifiziert. Lokale DokuWiki-Synchronisation über den
+  vorhandenen systemd-Dienst noch nicht bestätigt.
+- Keine weiteren Produktivänderungen, keine HA-Neustarts, keine
+  Geräteaktionen, kein neuer Testcontainer und keine öffentliche
+  Veröffentlichung durch NC7. Aktuelle private Installation 2.0.0-dev0
+  funktional betreiberseitig bestätigt; öffentliche Version weiterhin
+  1.2.0. Öffentliche Dokumentation und allgemeine Upgrade-/Release-
+  Qualifikation, endgültige Zielversion und ausdrückliche
+  Veröffentlichungsfreigabe bleiben getrennte nächste Schritte.
+  Nexus N2.7 ist ein eigenständiges Folgeprojekt auf der neuen Baseline.
 
 ## Nächster Schritt – bereits ausgeführtes Cutover-Gate / Abnahme
 
@@ -569,7 +596,7 @@ in diesem Red-Queen-Meilenstein.
 | NC2 | Bereinigter Integrationskandidat inkl. neuer Unique-IDs, Events, Attribute, Contract-IDs, Pfade, Stores, Beispiele und aktive Doku; aktualisierte vollständige Tests | Entwurf 2.0.0-dev0; 125 Tests PASS; keine Laufzeitabnahme |
 | NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus nur bei Bedarf; kein PLC-Code verändert | NC3B Runner bereit; NC4A WAL-Fix, 147 lokale Tests; Offline-Host-Requalifikation PASS |
 | NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | Betreiberfreigabe erteilt; erster Cutover vor Aktivierung blockiert/API wiederhergestellt; Offline-Review PASS; erneuter Cutover Exit 0, PRODUCTION_REVIEW; praktische Abnahme betreiberberichtet erfolgreich |
-| NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | NC5A/B Registry-/Namespace-/Resttreffer-Audit PASS; Nexus-Baseline und neue Kataloge/Öffnungsreview auf Host PASS; Doku/Release offen |
+| NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | NC5A/B Registry-/Namespace-/Resttreffer-Audit PASS; Nexus-Baseline und neue Kataloge/Öffnungsreview auf Host PASS; privates Wiki auf GitHub aktualisiert (NC7); öffentl. Doku/Release offen |
 
 ### Migrationsvertrag
 
