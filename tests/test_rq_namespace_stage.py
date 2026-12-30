@@ -85,6 +85,41 @@ class StageCopyTests(unittest.TestCase):
             self.assertEqual(db.execute("SELECT metadata_id,entity_id FROM states_meta WHERE metadata_id=10").fetchone(),(10,"light.red_queen_lamp"))
             self.assertEqual(db.execute("SELECT * FROM states").fetchall(),[(100,10,None)])
 
+    def test_closed_wal_database_backup_is_never_opened(self):
+        # HA Recorder uses WAL. A cleanly closed WAL-mode database can have
+        # no sidecars. SQLite mode=ro would create -wal/-shm on this backup.
+        path=self.backup/"home-assistant_v2.db"
+        db=sqlite3.connect(path)
+        try:
+            self.assertEqual(db.execute("PRAGMA journal_mode=WAL").fetchone()[0],"wal")
+        finally:
+            db.close()
+        self.assertFalse(Path(str(path)+"-wal").exists())
+        self.assertFalse(Path(str(path)+"-shm").exists())
+        initial=tree_manifest(self.backup)
+        result=self.invoke()
+        self.assertEqual(result["status"],"STAGE_READY_NOT_INSTALLED")
+        self.assertEqual(result["recorder"]["states_metadata_renamed"],3)
+        self.assertEqual(result["recorder"]["statistics_metadata_renamed"],1)
+        self.assertEqual(tree_manifest(self.backup),initial)
+        self.assertFalse(Path(str(path)+"-wal").exists())
+        self.assertFalse(Path(str(path)+"-shm").exists())
+
+    def test_recorder_collision_still_blocks_without_opening_backup(self):
+        path=self.backup/"home-assistant_v2.db"
+        db=sqlite3.connect(path)
+        try:
+            db.execute("INSERT INTO states_meta VALUES(99,'light.red_queen_lamp')")
+            db.commit()
+        finally:
+            db.close()
+        initial=tree_manifest(self.backup)
+        with self.assertRaisesRegex(PlanError,"Recorder target metadata already exists"):
+            self.invoke()
+        self.assertEqual(tree_manifest(self.backup),initial)
+        self.assertFalse(self.stage.exists())
+        self.assertFalse(self.receipt.exists())
+
     def test_file_count_disagreement_blocks_before_stage(self):
         with self.assertRaises(PlanError): self.invoke(expected_files=999)
         self.assertFalse(self.stage.exists())
