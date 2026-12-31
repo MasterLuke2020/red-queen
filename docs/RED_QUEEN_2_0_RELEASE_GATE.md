@@ -1,41 +1,37 @@
-# Red Queen 2.0 release qualification gate
+# Red Queen 2.0 release qualification
 
-Current candidate: **2.0.0-rc1**, unpublished. Stable remains 1.2.0.
-The existing development installation is not an installation of RC1.
+Stable-source package: **2.0.0**. Publication and any production installation
+are distinct approvals. See the [release notes](RELEASE_NOTES_2.0.0.md).
 
-## Evidence required before stable publication
+## Verified prior evidence
 
-- [x] Actual earlier namespace cutover on one Container site and operator
-  functional acceptance, post-cutover registry/residual audit, external
-  dashboard identity re-baseline and retained rollback.
-- [x] Complete pre-candidate Git tree verification (391 tracked files,
-  including 196 integration files) and pre-candidate synthetic suite (147).
-- [x] Current RC metadata, guarded migration contracts, public upgrade/rollback
-  and scene documentation. Candidate synthetic suite (148), including full
-  196-file actual candidate package applied to a synthetic independent cold
-  backup; no HA boot/device action.
-- [ ] Verify the final candidate tree after committing to GitHub and all
-  available exact-commit automated checks. Reproducible candidate archive
-  and SHA-256 from the exact remote commit, not a local re-created commit.
-- [ ] Explicitly review the limitations: no exact RC or final stable HA
-  instance boot in this round; earlier development candidate live evidence
-  only; no universal deployment/database or native Marketplace acceptance.
-  If final-runtime qualification is required, arrange a separately approved
-  existing-system maintenance/review, not an automatic production install.
-- [ ] Select the final stable version **2.0.0** and freeze its coherent
-  manifest, runtime constants, release metadata, tests and package builder.
-  Update candidate links/status and historical warnings; rerun exact-source
-  verification and archive build. Do not equate an RC artifact with final
-  stable bytes.
-- [ ] Review the final public tree for site-specific details, credentials,
-  sensitive paths, historical instructions, and publication workflow scope.
-  Do not promote private site configuration or recovery data to main.
-- [ ] Owner authorizes the exact final commit and publication.
-- [ ] Only after approval: fast-forward/merge reviewed source to main,
-  create a new stable tag and GitHub release with matching SHA-256 and
-  notes. Verify target, assets and latest release metadata. Never overwrite
-  the existing 1.2.0 tag/release.
+- Actual 2.0.0-dev0 namespace cutover on one Container site (Core 2026.12.0),
+  operator-confirmed functional acceptance, post-cutover registry/residual
+  audit and external dashboard identity re-baseline. Coherent rollback kept.
+- RC1 source commit `1415bf2f234b93fb9c734fa56860ce922e3000a1`:
+  397 source paths and blobs, 196 integration files, 148 tests including
+  full candidate package on synthetic cold config/SQLite copy.
+- RC1 static checks, hassfest and candidate package workflow: success.
+  Package independently reproduced from the exact remote Git commit:
+  494416 bytes, SHA-256
+  `cf84bb419864358b68bece58b13abeff29b6c490ac3aa104395cdb3768996c31`.
+  [RC workflow](https://github.com/MasterLuke2020/red-queen/actions/runs/52758701947).
+  RC artifact never tagged or published.
 
-The candidate CI builds an artifact, not a tag/release. There is no new
-production installation, HA test container, service call, or automatic
-release promotion implicit in this gate.
+## Stable-source gate
+
+- Verify frozen stable source and 196-file archive from its exact commit,
+  repeat build and compare SHA-256. Run full static and synthetic tests and
+  hassfest. [Builder](../tools/build_2_0_package.py) creates only local files.
+- Review public documentation, matching migration tool version and source
+  changes. No physical execution logic should differ from the accepted dev0
+  package. No private site configuration or actual registry data in the
+  stable tree.
+- Explicitly review that final 2.0.0 and RC1 have not been independently
+  live-booted in this round; prior dev0 evidence is one site only. No
+  universal deployment/database or native Marketplace acceptance claimed.
+- Owner authorizes exact final commit and publication. Only after approval,
+  promote reviewed main, create new stable tag and GitHub release with
+  exact-source archive and checksum. Verify tag, asset and release metadata;
+  never overwrite 1.2.0. Stable-source workflow has read-only permissions and
+  does not publish. No new HA test container is part of this qualification.

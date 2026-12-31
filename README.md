@@ -5,8 +5,7 @@ rooms, lights, covers, openings, locks, garage and plants, resolves
 native/canonical controls and exposes a guided commissioning, operation,
 diagnostics and Smart Living interface.
 
-> **Current branch: 2.0.0-rc1 (unpublished candidate).**
-> The last published stable version is [1.2.0](https://github.com/MasterLuke2020/red-queen/releases/tag/v1.2.0).
+> **Red Queen 2.0.0** — use the [published release](https://github.com/MasterLuke2020/red-queen/releases/tag/v2.0.0) only after it exists; a prepared source branch is not installation approval. Previous stable: [1.2.0](https://github.com/MasterLuke2020/red-queen/releases/tag/v1.2.0).
 > **Breaking change:** Do not use a normal HACS/Marketplace update from
 > 1.2.0 to 2.0. Entity/unique IDs, references, data paths and persistent
 > stores must be migrated offline as a coherent transaction. See the

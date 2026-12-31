@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   isolated-home-assistant:
-    if: github.event_name != 'pull_request' || github.head_ref != 'namespace-cleanup'
+    if: github.event_name != 'pull_request' || (github.head_ref != 'namespace-cleanup' && github.head_ref != 'release/2.0.0-prepared')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

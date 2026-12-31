@@ -1,8 +1,8 @@
-# Red Queen 2.0.0 — unified namespace (release preparation)
+# Red Queen 2.0.0 — unified namespace
 
-**Status: 2.0.0-rc1 candidate under review.** The last published stable
-release remains 1.2.0. This document is the proposed 2.0 stable release
-description, not a publication or universal upgrade qualification.
+**Breaking release.** Use only the explicitly published v2.0.0 release;
+prepared source is not installation approval or universal upgrade qualification.
+The preceding stable version is 1.2.0.
 
 ## Breaking changes
 
@@ -52,7 +52,8 @@ reviewed scope. The original package's startup INFO marker was not captured;
 the operator confirmed actual functionality.
 
 This is evidence for one real site, not for every configuration, Recorder
-backend or HA version. The final candidate differs in version and
-diagnostic documentation; exact-candidate tests and release approval are
-tracked separately. No fresh native Marketplace installation or automatic
+backend or HA version. The 2.0 release source differs from the accepted development candidate only
+in version/release metadata and upgrade diagnostic documentation within the
+installed package. Exact-source static/synthetic tests and packaging are
+recorded separately; this is not a new exact-version live HA boot. No fresh native Marketplace installation or automatic
 2.0 upgrade is asserted. Keep a complete coherent rollback.

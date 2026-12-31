@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the exact committed 2.0 RC package without deploying or publishing."""
+"""Build the exact committed 2.0 stable-source package without deploying or publishing."""
 from __future__ import annotations
 
 import argparse
@@ -12,7 +12,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "custom_components/red_queen/"
-VERSION = "2.0.0-rc1"
+VERSION = "2.0.0"
 FILE_COUNT = 196
 
 
@@ -39,13 +39,13 @@ def main() -> None:
     if (manifest["domain"], manifest["version"], release["version"],
         release["channel"], release["phase"], release["candidate"],
         release["candidate_status"]) != (
-        "red_queen", VERSION, VERSION, "release_candidate", "rc", "rc1", "not_qualified"
+        "red_queen", VERSION, VERSION, "stable", "stable", None, "stable"
     ):
-        raise SystemExit("Release candidate metadata mismatch")
+        raise SystemExit("Stable source metadata mismatch")
     out.mkdir(parents=True, exist_ok=True)
     name = f"red_queen_{VERSION}.zip"
     target = out / name
-    # Exclusive output creation prevents silently replacing another candidate.
+    # Exclusive output creation prevents silently replacing another package.
     raw = git("archive", "--format=zip", head, PREFIX.rstrip("/"))
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         files = [entry for entry in archive.infolist() if not entry.is_dir()]
@@ -61,7 +61,7 @@ def main() -> None:
         file.write(raw)
     with (out / (name + ".sha256")).open("x", encoding="utf-8") as file:
         file.write(f"{sha}  {name}\n")
-    receipt = {"status": "UNPUBLISHED_CANDIDATE", "source_commit": head,
+    receipt = {"status": "STABLE_SOURCE_PACKAGE", "source_commit": head,
                "version": VERSION, "package_files": FILE_COUNT,
                "bytes": len(raw), "sha256": sha}
     with (out / f"red_queen_{VERSION}.json").open("x", encoding="utf-8") as file:

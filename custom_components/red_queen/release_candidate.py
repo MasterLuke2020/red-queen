@@ -303,7 +303,7 @@ class ReleaseProfile:
                 "policies": MINIMUM_POLICY_SCHEMA_VERSION,
             },
             "instructions": [
-                "Release candidate: not a published stable release; do not install without site qualification.",
+                "Install a published, verified source only after site-specific namespace migration qualification.",
                 "Use docs/RED_QUEEN_2_0_UPGRADE.md and an operator-approved maintenance window.",
                 "Create and restore-test a consistent cold backup including the Recorder database and the exact installed 1.2.0 package.",
                 "Stop Home Assistant before changing packages, configuration or persistent storage.",

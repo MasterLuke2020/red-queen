@@ -1,7 +1,7 @@
 # Installation and lifecycle — Red Queen 2.0
 
-The 2.0 line is currently a release candidate, not a published stable
-release. Until publication use the [1.2.0 release](https://github.com/MasterLuke2020/red-queen/releases/tag/v1.2.0)
+Use the 2.0.0 stable release only when the matching tag/release has been
+explicitly published. Until publication use the [1.2.0 release](https://github.com/MasterLuke2020/red-queen/releases/tag/v1.2.0)
 and its matching documentation for production systems.
 
 ## Fresh installation (2.0 release line)

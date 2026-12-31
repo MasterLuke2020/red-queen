@@ -30,7 +30,7 @@ except ImportError:
                                    historical_store, proposed, TOKEN, PlanError)
     from rq_namespace_recorder import migrate_recorder_copy, sha256_file
 
-VERSION = "2.0.0-rc1"
+VERSION = "2.0.0"
 PACKAGE_FILES = 196
 
 
@@ -81,7 +81,7 @@ def validate_package(pkg: Path) -> dict[str,tuple]:
         raise PlanError("Candidate integration package missing")
     metadata = json.loads(read_text(pkg/"manifest.json"))
     if metadata.get("domain") != NEW or metadata.get("version") != VERSION:
-        raise PlanError("Candidate manifest does not match the reviewed release candidate")
+        raise PlanError("Package manifest does not match the reviewed 2.0 release source")
     manifest = tree_manifest(pkg)
     files = [p for p,v in manifest.items() if v[0]=="file"]
     if len(files) != PACKAGE_FILES or any(v[0]=="link" for v in manifest.values()):

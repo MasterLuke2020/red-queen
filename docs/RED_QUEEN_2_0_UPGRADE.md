@@ -1,8 +1,8 @@
 # Red Queen 2.0 — supervised namespace migration
 
-> **Release candidate 2.0.0-rc1, not a published stable release.**
-> Do not install an unpublished candidate on a production system. The procedures
-> below define the acceptance gates for the 2.0 release line.
+> **Breaking change in 2.0.0.** Use only the published, verified release.
+> A pre-publication branch is not installation approval. The procedures below
+> define site-specific acceptance gates for the 2.0 release line.
 
 ## Why this is a major version
 
@@ -95,7 +95,7 @@ only inside its independent working copy.
 ## 2. Stage on a copy, never on live configuration
 
 Use Python 3 and PyYAML on the staging host; test the tool and dependencies
-before scheduling downtime. The candidate must be verified against its exact
+before scheduling downtime. The package must be verified against its exact
 Git commit/package checksum. Obtain the actual counts from the reviewed local
 plan; the example below intentionally uses shell variables, not another
 installation's numbers. Set every variable yourself and verify all four
@@ -113,7 +113,7 @@ python3 -B tools/rq_namespace_stage.py \
 ```
 
 The package is the complete `custom_components/red_queen` directory from
-the exact 2.0 candidate, not the checkout root. The CLI uses the
+the exact 2.0 release source, not the checkout root. The CLI uses the
 standard SQLite database filename. Permissions may require a local
 administrator to preserve ownership; do not grant world-readable access.
 Repeat any specifically reviewed stale-row acknowledgements from the plan.

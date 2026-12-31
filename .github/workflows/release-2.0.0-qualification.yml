@@ -1,14 +1,14 @@
-name: Red Queen 2.0 RC static and exact-source package
+name: Red Queen 2.0 stable-source qualification (no publication)
 on:
   push:
     branches:
-      - namespace-cleanup
+      - release/2.0.0-prepared
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   candidate:
-    if: github.ref_name == 'namespace-cleanup'
+    if: github.ref_name == 'release/2.0.0-prepared'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,17 +28,17 @@ jobs:
           bash -n tools/rq12_ci_domain_upgrade_smoke.sh
       - name: Build exact committed package twice
         run: |
-          python -B tools/build_2_0_rc.py --out-dir dist
-          python -B tools/build_2_0_rc.py --out-dir "$RUNNER_TEMP/rq20-second-build"
-          cmp dist/red_queen_2.0.0-rc1.zip "$RUNNER_TEMP/rq20-second-build/red_queen_2.0.0-rc1.zip"
-          (cd dist && sha256sum -c red_queen_2.0.0-rc1.zip.sha256)
-      - name: Keep candidate artifact (not a public release)
+          python -B tools/build_2_0_package.py --out-dir dist
+          python -B tools/build_2_0_package.py --out-dir "$RUNNER_TEMP/rq20-second-build"
+          cmp dist/red_queen_2.0.0.zip "$RUNNER_TEMP/rq20-second-build/red_queen_2.0.0.zip"
+          (cd dist && sha256sum -c red_queen_2.0.0.zip.sha256)
+      - name: Keep verified package artifact (not a public release)
         uses: actions/upload-artifact@v4
         with:
-          name: red-queen-2.0.0-rc1-${{ github.sha }}
+          name: red-queen-2.0.0-${{ github.sha }}
           path: |
-            dist/red_queen_2.0.0-rc1.zip
-            dist/red_queen_2.0.0-rc1.zip.sha256
-            dist/red_queen_2.0.0-rc1.json
+            dist/red_queen_2.0.0.zip
+            dist/red_queen_2.0.0.zip.sha256
+            dist/red_queen_2.0.0.json
           if-no-files-found: error
           retention-days: 14

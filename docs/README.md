@@ -1,7 +1,7 @@
 # Red Queen documentation
 
-The 2.0 release candidate unifies the active technical namespace.
-The last published stable release remains **1.2.0**.
+Red Queen 2.0.0 unifies the active technical namespace. Use the matching
+published release; before publication the stable version remains 1.2.0.
 
 ## Current 2.0 documentation
 

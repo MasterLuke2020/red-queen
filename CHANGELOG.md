@@ -4,13 +4,13 @@ All notable public changes to Red Queen are documented here.
 
 ## [Unreleased]
 
-### 2.0.0-rc1 — unified namespace
+### 2.0.0 — unified namespace
 
-- Prepared the unpublished 2.0 candidate; last published stable release remains 1.2.0.
+- Prepared the stable 2.0.0 source; publication requires its explicit approval.
 - Breaking migration of legacy entity/unique IDs, semantic paths, Store keys and references to `red_queen`.
 - The 1.2 Smart Living/Smart Lighting feature set and canonical execution contract remain intact.
 - Added supervised cold-copy migration/rollback guidance and GUI/YAML/JSON scene documentation.
-- Production evidence is from the prior development candidate at one site; exact RC qualification and public release approval are separate.
+- Production evidence is from the prior development candidate at one site; exact stable-source qualification and public release approval are separate.
 
 ### 1.0.0 stable — WP-4.7.20.0
 

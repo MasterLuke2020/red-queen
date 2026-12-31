@@ -1,7 +1,7 @@
 # Red Queen – Dokumentation 2.0
 
-Derzeit liegt 2.0 als **Release-Kandidat** vor. Die veröffentlichte stabile
-Version ist weiterhin 1.2.0. Bei 2.0 werden auch Entity-IDs, Unique-IDs,
+**Red Queen 2.0.0** erst nach Veröffentlichung des passenden GitHub-Releases
+verwenden. Bis dahin bleibt 1.2.0 die veröffentlichte stabile Version. Bei 2.0 werden auch Entity-IDs, Unique-IDs,
 Konfigurationspfade und Speicher-Schlüssel auf den einheitlichen
 Namensraum `red_queen` umgestellt. Die HA-Integrationsdomain selbst ist
 bereits seit 1.2 unverändert.

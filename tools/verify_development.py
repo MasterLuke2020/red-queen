@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Checks the unpublished 2.0 release candidate.
+"""Checks the frozen 2.0 stable source; publication is a separate gate.
 
-This verifies candidate metadata and source, not a live HA qualification.
+This verifies release metadata and source, not a live HA qualification.
 """
 from __future__ import annotations
 
@@ -50,39 +50,39 @@ manifest = json.loads(
 )
 if manifest.get("domain") != "red_queen":
     fail("Technical domain must be red_queen")
-if manifest.get("version") != "2.0.0-rc1":
-    fail("Namespace candidate manifest version must be 2.0.0-rc1")
+if manifest.get("version") != "2.0.0":
+    fail("Frozen 2.0 manifest version must be 2.0.0")
 release = json.loads(
     (ROOT / "custom_components" / "red_queen" / "RELEASE.json").read_text(encoding="utf-8")
 )
 if release.get("version") != manifest.get("version"):
     fail("Manifest and release metadata versions must match")
-if release.get("candidate") != "rc1":
-    fail("Candidate metadata must identify rc1")
+if "candidate" not in release or release["candidate"] is not None:
+    fail("Stable metadata must not advertise a release candidate")
 if release.get("technical_domain") != manifest.get("domain"):
     fail("Release technical domain must match manifest")
 if release.get("canonical_execution_service") != "red_queen.execution_execute":
     fail("Canonical execution service must use the new domain")
 if (release.get("channel"), release.get("phase"), release.get("candidate_status")) != (
-    "release_candidate", "rc", "not_qualified",
+    "stable", "stable", "stable",
 ):
-    fail("Namespace candidate requires consistent pre-release metadata")
+    fail("2.0 source requires consistent stable metadata")
 declared_services = yaml.safe_load(
     (ROOT / "custom_components" / "red_queen" / "services.yaml").read_text()
 )
 if release.get("home_assistant_service_count") != len(declared_services) or len(declared_services) != 74:
     fail("Red Queen 1.2 requires 74 declared Home Assistant services")
 runtime_constants = (ROOT / "custom_components" / "red_queen" / "const.py").read_text(encoding="utf-8")
-if 'VERSION = "2.0.0-rc1"' not in runtime_constants:
+if 'VERSION = "2.0.0"' not in runtime_constants:
     fail("Runtime and manifest versions must match")
 for name, expected_value in (
-    ("RELEASE_CHANNEL", "release_candidate"),
-    ("RELEASE_PHASE", "rc"),
+    ("RELEASE_CHANNEL", "stable"),
+    ("RELEASE_PHASE", "stable"),
 ):
     if f'{name} = "{expected_value}"' not in runtime_constants:
         fail(f"Runtime release contract mismatch: {name}")
-if 'RELEASE_CANDIDATE = "rc1"' not in runtime_constants:
-    fail("Runtime candidate does not match rc1")
+if "RELEASE_CANDIDATE = None" not in runtime_constants:
+    fail("Stable runtime must not advertise a release candidate")
 
 profile_source = (
     ROOT / "custom_components" / "red_queen" / "release_candidate.py"
@@ -140,10 +140,10 @@ if result.returncode != 0:
     fail("Git whitespace: " + result.stdout + result.stderr)
 
 if ERRORS:
-    print("Red Queen 2.0 RC1 source verification FAILED")
+    print("Red Queen 2.0 stable source verification FAILED")
     for error in ERRORS:
         print("- " + error)
     sys.exit(1)
 
-print("Red Queen 2.0 RC1 source verification PASS")
-print("NOTE: This is NOT a stable-release qualification")
+print("Red Queen 2.0 stable source verification PASS")
+print("NOTE: This is static source verification, not live qualification or authorization to publish")
