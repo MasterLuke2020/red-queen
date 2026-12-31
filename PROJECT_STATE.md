@@ -1,8 +1,8 @@
 # Red Queen – Namespace Cleanup – Projektakte / Chat-Handover
 
 **Stand:** 2026-12-31
-**Arbeitsbranch:** `namespace-cleanup` (Kandidat in privater HA-Produktion installiert; nicht veröffentlichen)
-**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. Betreiber meldet erfolgreiche praktische Abnahme einschließlich Nexus-Raffstores (Screenshot); INFO-Startmarker im Runner nicht nachgewiesen. Live-Registry-/Namespace-Audit und Restreferenzklassifikation PASS: keine aktiven Legacy-Referenzen im geprüften Scope. Nexus-Baseline verifiziert, alle vier Kataloge und remappte Öffnungs-Laufzeitreview auf dem Host bestätigt. Privates WeidnerHome-Wiki auf GitHub aktualisiert; Host-Wiki-Synchronisation erfolgreich bestätigt. Öffentliche 2.0-Dokumentation und RC1-Qualifikation abgeschlossen (NC8). Finaler 2.0.0-Quellstand in separatem Branch eingefroren und vollständig statisch/synthetisch/CI-geprüft (NC9); ausdrückliche Veröffentlichungsfreigabe erteilt, Ausführung läuft. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
+**Arbeitsbranch:** `namespace-cleanup` (privat abgenommener dev0-Kandidat; öffentliches Stable-Release separat auf tag v2.0.0)
+**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. Betreiber meldet erfolgreiche praktische Abnahme einschließlich Nexus-Raffstores (Screenshot); INFO-Startmarker im Runner nicht nachgewiesen. Live-Registry-/Namespace-Audit und Restreferenzklassifikation PASS: keine aktiven Legacy-Referenzen im geprüften Scope. Nexus-Baseline verifiziert, alle vier Kataloge und remappte Öffnungs-Laufzeitreview auf dem Host bestätigt. Privates WeidnerHome-Wiki auf GitHub aktualisiert; Host-Wiki-Synchronisation erfolgreich bestätigt. Öffentliche 2.0-Dokumentation und RC1-Qualifikation abgeschlossen (NC8). Finaler 2.0.0-Quellstand in separatem Branch eingefroren und vollständig statisch/synthetisch/CI-geprüft (NC9); v2.0.0 als stabile öffentliche GitHub-Version veröffentlicht und verifiziert (NC10). Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine erneute produktive Installation.
 **Veröffentlichter Ausgangsstand:** Red Queen 1.2.0, Git-Commit
 `bac67c3f2d8650e04236cb0ee596eedd870059e3` (main zum Startzeitpunkt).
 Der für den produktiven Cutover qualifizierte Integrationsinhalt stammt aus
@@ -660,7 +660,44 @@ Preflight: main noch `bac67c3f2d8650e04236cb0ee596eedd870059e3`,
 latest v1.2.0, kein v2.0.0-Tag. Die drei exakten Stable-CI-Runs erfolgreich.
 Freigegeben ist die GitHub-Veröffentlichung, keine HA-Installation. Ein
 eng begrenzter einmaliger Veröffentlichungsworkflow wird vorbereitet.
-Ergebnis/Release-Nachweis noch ausstehend.
+Ergebnis/Release-Nachweis: **PUBLIC_RELEASE=PASS**.
+
+### NC10 – öffentliches Release abgeschlossen
+
+- Veröffentlicht 2026-12-31, GitHub Release ID 505181650:
+  https://github.com/MasterLuke2020/red-queen/releases/tag/v2.0.0.
+  Titel Red Queen 2.0.0 – Unified Namespace, latest v2.0.0,
+  draft=false, prerelease=false. Tag zeigt exakt auf
+  `649a7c76395852d5d0da507db7efa93311b7c242`.
+  Main `2f662854a3acc6b70f3a4ae19b645f7cd6ed578a`
+  enthält zusätzlich ausschließlich den einmaligen Publish-Workflow;
+  Integrationsinhalt gegen eingefrorenen Source unverändert.
+  v1.2.0 bleibt als öffentliches historisches Release erhalten.
+- Erster Workflow Run 52943132033 scheiterte bei der GitHub-Workflow-
+  Validierung vor Jobstart (Runner-Pfade im Job-Env); kein Tag/Release
+  angelegt. Korrigierter Workflow setzt temporäre Pfade im laufenden
+  Job und beschränkt Retry auf den überprüften Vorgängercommit
+  `fea6f190359b03dfd9b9052f5d4c33bc273c6a08`.
+  Erfolgreicher Run 52943292230, alle Steps PASS, PUBLIC_RELEASE=PASS.
+  https://github.com/MasterLuke2020/red-queen/actions/runs/52943292230
+- Alle drei veröffentlichten Dateien anhand GitHub-Release-API-Digests
+  und Dateigrößen mit unabhängig gebauten lokalen Originalen abgeglichen:
+  `red_queen_2.0.0.zip` 494385 Bytes, SHA-256
+  `2685d5ff6895040e8fa9d421fe8c41356b31af89b98ddbec05b5c30f4c5ac007`;
+  `red_queen_2.0.0.zip.sha256` 86 Bytes, SHA-256
+  `4fde115a85ac090aff8571dbd87aa52db1df0f5ad6779cbbf3637f2811c9cba3`;
+  `red_queen_2.0.0.json` 248 Bytes, SHA-256
+  `aa39d4d9098de21a3e7962880001a2b79277febd8aa13b3aea102e2764e4e58d`.
+  Die 2.0.0-Release-Qualifikation und Veröffentlichung sind abgeschlossen.
+- Keine Änderung am produktiven HA/PLC/Nexus durch die Veröffentlichung.
+  Produktiver HA bleibt 2.0.0-dev0; separate Installation des finalen
+  Stable-Pakets erfordert eigene Freigabe und ist nicht Teil dieser
+  Veröffentlichung. Exakte finale Version nicht live gebootet;
+  funktionale Abnahme betraf dev0. Keine neue HA-Testumgebung.
+- Folgeprojekt Nexus N2.7: private Projektakte in
+  MasterLuke2020/weidnerhome-ha main lesen. Neue Visualisierung von
+  Öffnungskontakten auf nachweislich remappter Namespace-Baseline;
+  kein erneuter Namespace-Cutover.
 
 ## Bereits ausgeführtes Cutover-Gate / historische Abnahme
 
@@ -697,7 +734,7 @@ Ergebnis/Release-Nachweis noch ausstehend.
 | NC2 | Bereinigter Integrationskandidat inkl. neuer Unique-IDs, Events, Attribute, Contract-IDs, Pfade, Stores, Beispiele und aktive Doku; aktualisierte vollständige Tests | Entwurf 2.0.0-dev0; 125 Tests PASS; keine Laufzeitabnahme |
 | NC3 | Drain/stop HA, verifiziertes Cold Backup inklusive Recorder, Offline-Transformation mit unveränderlichen HA-IDs; Vorschau und geprüfte Referenzzuordnung; Nexus nur bei Bedarf; kein PLC-Code verändert | NC3B Runner bereit; NC4A WAL-Fix, 147 lokale Tests; Offline-Host-Requalifikation PASS |
 | NC4 | Explizit freigegebener gemeinsamer Cutover der zusammengehörigen Kandidaten, HA-Start, Registry- und Recorder-Prüfung, sechs praktische Funktionsbereiche plus Nexus, Rückfallweg erhalten | Betreiberfreigabe erteilt; erster Cutover vor Aktivierung blockiert/API wiederhergestellt; Offline-Review PASS; erneuter Cutover Exit 0, PRODUCTION_REVIEW; praktische Abnahme betreiberberichtet erfolgreich |
-| NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | NC5A/B Registry-/Namespace-/Resttreffer-Audit PASS; Nexus-Baseline und neue Kataloge/Öffnungsreview auf Host PASS; privates Wiki auf GitHub aktualisiert und Host-Sync PASS (NC7); öffentl. Doku und finaler 2.0.0-Paketfreeze statisch/CI PASS (NC8/NC9); Veröffentlichungsfreigabe offen |
+| NC5 | Keine unerklärten aktiven Legacy-Tokens, öffentliche und private Doku angepasst, Veröffentlichung nur nach expliziter Freigabe | NC5A/B Registry-/Namespace-/Resttreffer-Audit PASS; Nexus-Baseline und neue Kataloge/Öffnungsreview auf Host PASS; privates Wiki auf GitHub aktualisiert und Host-Sync PASS (NC7); öffentl. Doku und finaler 2.0.0-Paketfreeze statisch/CI PASS (NC8/NC9), öffentliche Stable-Release-Veröffentlichung PASS (NC10) |
 
 ### Migrationsvertrag
 
