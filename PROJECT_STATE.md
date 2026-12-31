@@ -2,7 +2,7 @@
 
 **Stand:** 2026-12-31
 **Arbeitsbranch:** `namespace-cleanup` (Kandidat in privater HA-Produktion installiert; nicht veröffentlichen)
-**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. Betreiber meldet erfolgreiche praktische Abnahme einschließlich Nexus-Raffstores (Screenshot); INFO-Startmarker im Runner nicht nachgewiesen. Live-Registry-/Namespace-Audit und Restreferenzklassifikation PASS: keine aktiven Legacy-Referenzen im geprüften Scope. Nexus-Baseline verifiziert, alle vier Kataloge und remappte Öffnungs-Laufzeitreview auf dem Host bestätigt. Privates WeidnerHome-Wiki auf GitHub aktualisiert; Host-Wiki-Synchronisation erfolgreich bestätigt. Öffentliche 2.0-Dokumentation und RC1-Qualifikation abgeschlossen (NC8). Finaler 2.0.0-Quellstand in separatem Branch eingefroren und vollständig statisch/synthetisch/CI-geprüft (NC9); nur explizite Veröffentlichungsfreigabe offen. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
+**Meilenstein:** NC4B – produktiver Namespace-Cutover erfolgreich aktiviert (`PRODUCTION_REVIEW`), HA-API und Registry PASS, 2.0.0-dev0 installiert. Betreiber meldet erfolgreiche praktische Abnahme einschließlich Nexus-Raffstores (Screenshot); INFO-Startmarker im Runner nicht nachgewiesen. Live-Registry-/Namespace-Audit und Restreferenzklassifikation PASS: keine aktiven Legacy-Referenzen im geprüften Scope. Nexus-Baseline verifiziert, alle vier Kataloge und remappte Öffnungs-Laufzeitreview auf dem Host bestätigt. Privates WeidnerHome-Wiki auf GitHub aktualisiert; Host-Wiki-Synchronisation erfolgreich bestätigt. Öffentliche 2.0-Dokumentation und RC1-Qualifikation abgeschlossen (NC8). Finaler 2.0.0-Quellstand in separatem Branch eingefroren und vollständig statisch/synthetisch/CI-geprüft (NC9); ausdrückliche Veröffentlichungsfreigabe erteilt, Ausführung läuft. Cold Backup und unveränderte Alt-Konfiguration erhalten. Keine Veröffentlichung.
 **Veröffentlichter Ausgangsstand:** Red Queen 1.2.0, Git-Commit
 `bac67c3f2d8650e04236cb0ee596eedd870059e3` (main zum Startzeitpunkt).
 Der für den produktiven Cutover qualifizierte Integrationsinhalt stammt aus
@@ -649,6 +649,18 @@ in diesem Red-Queen-Meilenstein.
   darf keine Integrationsdateien verändern; das Tag muss auf den
   eingefrorenen Source-Commit zeigen, nicht auf den Workflow-Record-Commit.
   Anschließend Release-Nachweis in dieser Projektakte speichern.
+
+## NC10 – Veröffentlichungsfreigabe (2026-12-31)
+
+Betreiber hat ausdrücklich `FREIGABE VERÖFFENTLICHUNG RED QUEEN 2.0.0`
+erteilt. Freigabe gilt für den eingefrorenen Stable-Source-Commit
+`649a7c76395852d5d0da507db7efa93311b7c242` und das geprüfte Archiv
+SHA-256 `2685d5ff6895040e8fa9d421fe8c41356b31af89b98ddbec05b5c30f4c5ac007`.
+Preflight: main noch `bac67c3f2d8650e04236cb0ee596eedd870059e3`,
+latest v1.2.0, kein v2.0.0-Tag. Die drei exakten Stable-CI-Runs erfolgreich.
+Freigegeben ist die GitHub-Veröffentlichung, keine HA-Installation. Ein
+eng begrenzter einmaliger Veröffentlichungsworkflow wird vorbereitet.
+Ergebnis/Release-Nachweis noch ausstehend.
 
 ## Bereits ausgeführtes Cutover-Gate / historische Abnahme
 
