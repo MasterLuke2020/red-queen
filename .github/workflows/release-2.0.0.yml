@@ -1,0 +1,149 @@
+name: Publish Red Queen 2.0.0 (one-time approved release)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-2.0.0.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: red-queen-release-2-0-0
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'MasterLuke2020/red-queen' && github.event.before == 'bac67c3f2d8650e04236cb0ee596eedd870059e3'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      ACCEPTED_SOURCE: 649a7c76395852d5d0da507db7efa93311b7c242
+      ACCEPTED_TREE: e4f970756a94c8c2b149a7d405ed16d12b74f3f7
+      EXPECTED_SHA256: 2685d5ff6895040e8fa9d421fe8c41356b31af89b98ddbec05b5c30f4c5ac007
+      EXPECTED_BYTES: "494385"
+      RELEASE_TAG: v2.0.0
+      SOURCE_DIR: ${{ runner.temp }}/rq20-release-source
+      RELEASE_DIR: ${{ runner.temp }}/rq20-release-assets
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Confirm exact approved stable source and publication-only commit
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD^)" = "$ACCEPTED_SOURCE"
+          test "$(git rev-parse "$ACCEPTED_SOURCE^{tree}")" = "$ACCEPTED_TREE"
+          test "$(git diff --name-only "$ACCEPTED_SOURCE" HEAD)" = '.github/workflows/release-2.0.0.yml'
+          test "$(git ls-tree -r --name-only "$ACCEPTED_SOURCE" -- custom_components/red_queen | wc -l)" -eq 196
+          test ! -e custom_components/wnhf
+          git worktree add --detach "$SOURCE_DIR" "$ACCEPTED_SOURCE"
+          test "$(git -C "$SOURCE_DIR" rev-parse HEAD)" = "$ACCEPTED_SOURCE"
+      - name: Recheck all exact-source qualification runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs" \
+            -f head_sha="$ACCEPTED_SOURCE" -f event=push -f per_page=100 > "$RUNNER_TEMP/rq20-accepted-runs.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          required = {
+              52942548936: "Static repository checks",
+              52942549009: "Validate with hassfest",
+              52942549149: "Red Queen 2.0 stable-source qualification (no publication)",
+          }
+          runs = json.loads((Path(os.environ["RUNNER_TEMP"]) / "rq20-accepted-runs.json").read_text())["workflow_runs"]
+          success = {
+              r["id"]: r["name"] for r in runs
+              if r["head_sha"] == os.environ["ACCEPTED_SOURCE"]
+              and r["status"] == "completed" and r["conclusion"] == "success"
+          }
+          assert all(success.get(key) == value for key, value in required.items()), (required, success)
+          print("PASS: all three exact-source qualification runs")
+          PY
+      - name: Verify that the previous release is unchanged and target is unused
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')" = v1.2.0
+          existing_tag="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$RELEASE_TAG" --jq '.[] | select(.ref == "refs/tags/v2.0.0") | .ref')"
+          test -z "$existing_tag"
+          existing_release="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == "v2.0.0") | .tag_name')"
+          test -z "$existing_release"
+          echo "PASS: v1.2.0 remains latest; v2.0.0 is unused"
+      - name: Build and verify the exact approved archive
+        run: |
+          set -euo pipefail
+          cd "$SOURCE_DIR"
+          python3 -B tools/build_2_0_package.py --out-dir "$RELEASE_DIR"
+          cd "$RELEASE_DIR"
+          test "$(sha256sum red_queen_2.0.0.zip | cut -d' ' -f1)" = "$EXPECTED_SHA256"
+          test "$(wc -c < red_queen_2.0.0.zip)" -eq "$EXPECTED_BYTES"
+          sha256sum -c red_queen_2.0.0.zip.sha256
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          receipt = json.loads(Path("red_queen_2.0.0.json").read_text())
+          assert receipt["source_commit"] == os.environ["ACCEPTED_SOURCE"]
+          assert receipt["version"] == "2.0.0"
+          assert receipt["package_files"] == 196
+          assert receipt["sha256"] == os.environ["EXPECTED_SHA256"]
+          assert receipt["bytes"] == int(os.environ["EXPECTED_BYTES"])
+          print("PASS: approved package and receipt")
+          PY
+      - name: Publish the explicitly authorized stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$ACCEPTED_SOURCE" \
+            --title "Red Queen 2.0.0 – Unified Namespace" \
+            --notes-file "$SOURCE_DIR/docs/RELEASE_NOTES_2.0.0.md" \
+            --latest \
+            "$RELEASE_DIR/red_queen_2.0.0.zip" \
+            "$RELEASE_DIR/red_queen_2.0.0.zip.sha256" \
+            "$RELEASE_DIR/red_queen_2.0.0.json"
+      - name: Verify public release, exact tag commit and all asset digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" > "$RUNNER_TEMP/rq20-tag.json"
+          tag_type="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["object"]["type"])' "$RUNNER_TEMP/rq20-tag.json")"
+          tag_sha="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["object"]["sha"])' "$RUNNER_TEMP/rq20-tag.json")"
+          if [[ "$tag_type" = tag ]]; then
+            tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_sha" --jq '.object.sha')"
+          else
+            test "$tag_type" = commit
+          fi
+          test "$tag_sha" = "$ACCEPTED_SOURCE"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" > "$RUNNER_TEMP/rq20-release.json"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')" = "$RELEASE_TAG"
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          release = json.loads((Path(os.environ["RUNNER_TEMP"]) / "rq20-release.json").read_text())
+          assert release["tag_name"] == os.environ["RELEASE_TAG"]
+          assert not release["draft"] and not release["prerelease"]
+          files = {path.name: path for path in Path(os.environ["RELEASE_DIR"]).iterdir() if path.is_file()}
+          assert set(files) == {"red_queen_2.0.0.zip", "red_queen_2.0.0.zip.sha256", "red_queen_2.0.0.json"}
+          assets = {asset["name"]: asset for asset in release["assets"]}
+          assert set(assets) == set(files)
+          for name, path in files.items():
+              expected = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert assets[name]["size"] == path.stat().st_size
+              assert assets[name]["digest"] == "sha256:" + expected
+              print(f"PASS: {name} sha256:{expected}")
+          print("PUBLIC_RELEASE=PASS")
+          print(release["html_url"])
+          PY
