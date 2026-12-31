@@ -679,6 +679,8 @@ Ergebnis/Release-Nachweis: **PUBLIC_RELEASE=PASS**.
   Job und beschränkt Retry auf den überprüften Vorgängercommit
   `fea6f190359b03dfd9b9052f5d4c33bc273c6a08`.
   Erfolgreicher Run 52943292230, alle Steps PASS, PUBLIC_RELEASE=PASS.
+  Auch main-Nachlauf Static repository checks 52943292290 und Hassfest
+  52943292234 erfolgreich.
   https://github.com/MasterLuke2020/red-queen/actions/runs/52943292230
 - Alle drei veröffentlichten Dateien anhand GitHub-Release-API-Digests
   und Dateigrößen mit unabhängig gebauten lokalen Originalen abgeglichen:
@@ -689,6 +691,11 @@ Ergebnis/Release-Nachweis: **PUBLIC_RELEASE=PASS**.
   `red_queen_2.0.0.json` 248 Bytes, SHA-256
   `aa39d4d9098de21a3e7962880001a2b79277febd8aa13b3aea102e2764e4e58d`.
   Die 2.0.0-Release-Qualifikation und Veröffentlichung sind abgeschlossen.
+- Private Wiki-Statusseiten (sechs) nach Veröffentlichung aktualisiert und
+  remote verifiziert: MasterLuke2020/weidnerhome-wiki main Commit
+  `415bebdd6956b5a2529fa1ee0be3783eea71ed1a`. Produktiver dev0 und
+  veröffentlichtes v2.0.0 klar getrennt. Lokale automatische Wiki-Synchronisation
+  dieses letzten Commits noch nicht bestätigt.
 - Keine Änderung am produktiven HA/PLC/Nexus durch die Veröffentlichung.
   Produktiver HA bleibt 2.0.0-dev0; separate Installation des finalen
   Stable-Pakets erfordert eigene Freigabe und ist nicht Teil dieser
