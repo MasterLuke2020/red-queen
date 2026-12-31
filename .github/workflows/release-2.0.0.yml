@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'MasterLuke2020/red-queen' && github.event.before == 'bac67c3f2d8650e04236cb0ee596eedd870059e3'
+    if: github.repository == 'MasterLuke2020/red-queen' && github.event.before == 'fea6f190359b03dfd9b9052f5d4c33bc273c6a08'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -26,8 +26,6 @@ jobs:
       EXPECTED_SHA256: 2685d5ff6895040e8fa9d421fe8c41356b31af89b98ddbec05b5c30f4c5ac007
       EXPECTED_BYTES: "494385"
       RELEASE_TAG: v2.0.0
-      SOURCE_DIR: ${{ runner.temp }}/rq20-release-source
-      RELEASE_DIR: ${{ runner.temp }}/rq20-release-assets
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,11 +35,15 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/main
-          test "$(git rev-parse HEAD^)" = "$ACCEPTED_SOURCE"
+          test "$(git rev-parse HEAD^)" = fea6f190359b03dfd9b9052f5d4c33bc273c6a08
+          test "$(git rev-parse HEAD^^)" = "$ACCEPTED_SOURCE"
           test "$(git rev-parse "$ACCEPTED_SOURCE^{tree}")" = "$ACCEPTED_TREE"
           test "$(git diff --name-only "$ACCEPTED_SOURCE" HEAD)" = '.github/workflows/release-2.0.0.yml'
           test "$(git ls-tree -r --name-only "$ACCEPTED_SOURCE" -- custom_components/red_queen | wc -l)" -eq 196
           test ! -e custom_components/wnhf
+          SOURCE_DIR="$RUNNER_TEMP/rq20-release-source"
+          RELEASE_DIR="$RUNNER_TEMP/rq20-release-assets"
+          printf "SOURCE_DIR=%s\nRELEASE_DIR=%s\n" "$SOURCE_DIR" "$RELEASE_DIR" >> "$GITHUB_ENV"
           git worktree add --detach "$SOURCE_DIR" "$ACCEPTED_SOURCE"
           test "$(git -C "$SOURCE_DIR" rev-parse HEAD)" = "$ACCEPTED_SOURCE"
       - name: Recheck all exact-source qualification runs
